@@ -1,0 +1,21 @@
+{
+  "name": "Ascent App Store \u2014 Official Ascent Store & Ascent Apps",
+  "short_name": "Ascent App Store",
+  "description": "Official Ascent App Store (Ascent Store / Ascent Official Store) to download Ascent apps including Ascent Music v1.1.6 and MovieBox.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050507",
+  "theme_color": "#050507",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/ascent-store-logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
