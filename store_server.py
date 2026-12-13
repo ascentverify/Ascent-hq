@@ -185,7 +185,7 @@ def probe_remote_apk(url: str) -> dict:
 
 
 def enrich_app_entry(item: dict) -> dict:
-    apk_name = os.path.basename(item.get("apkFilename") or "Ascent-music-v1.1.7.apk")
+    apk_name = os.path.basename(item.get("apkFilename") or "Ascent-music-v1.1.8.apk")
     apk_path = os.path.join(BASE_DIR, apk_name)
     raw_apk_url = str(item.get("apkUrl") or "").strip()
     configured_size = str(item.get("size") or "").strip()
@@ -227,11 +227,11 @@ async def store_home():
 async def get_version():
     vpath = os.path.join(BASE_DIR, "version.json")
     data = {
-        "versionCode": 10,
-        "versionName": "1.1.7",
+        "versionCode": 11,
+        "versionName": "1.1.8",
         "storeUrl": "https://ascent-music.onrender.com",
-        "apkUrl": "/download/Ascent-music-v1.1.7.apk",
-        "apkFilename": "Ascent-music-v1.1.7.apk",
+        "apkUrl": "/download/Ascent-music-v1.1.8.apk",
+        "apkFilename": "Ascent-music-v1.1.8.apk",
         "updatedOn": "Dec 2026",
         "changelog": "• NextPlayer Hardware-Accelerated (HW+ GPU) Video Engine with white glowing timeline\n• Top Headphone / Video pill toggle for instant online official video streaming\n• System PiP & Mini Floating Player with Headphone background audio switch\n• Full-width YouTube vertical video feed, live notification timeline & 4K/2K downloads"
     }
@@ -510,7 +510,7 @@ async def web_manifest():
     return JSONResponse({
         "name": "Ascent App Store — Official Ascent Store & Ascent Apps Hub",
         "short_name": "Ascent App Store",
-        "description": "Download Ascent Music v1.1.7 and Movie Box official Android APKs.",
+        "description": "Download Ascent Music v1.1.8 and Movie Box official Android APKs.",
         "start_url": "/",
         "display": "standalone",
         "background_color": "#000000",
@@ -730,7 +730,7 @@ async def cloud_music_lyrics(video_id: str, title: str = "", artist: str = "", d
                 r = CLOUD_HTTP.get(
                     "https://lrclib.net/api/search",
                     params={"q": f"{clean_t} {artist}".strip()},
-                    headers={"User-Agent": "AscentMusicCloud/1.1.7"},
+                    headers={"User-Agent": "AscentMusicCloud/1.1.8"},
                     timeout=3.2
                 )
                 if r.status_code == 200:

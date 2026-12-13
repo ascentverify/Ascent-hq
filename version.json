@@ -1,9 +1,9 @@
 {
-  "versionCode": 10,
-  "versionName": "1.1.7",
+  "versionCode": 11,
+  "versionName": "1.1.8",
   "storeUrl": "",
   "apkUrl": "https://drive.google.com/file/d/1sAhWHLgLHomktHMLU4JddRHR-qIsZUgb/view?usp=drivesdk",
-  "apkFilename": "Ascent-music-v1.1.7.apk",
+  "apkFilename": "Ascent-music-v1.1.8.apk",
   "updatedOn": "Dec 2026",
   "changelog": "• Ascent Account Cloud Auth (Sign Up, Log In, 6-Digit Gmail OTP & Real 1-Tap Google OAuth)\n• Dedicated Ascent Account Profile Manager with Cloudinary Avatar Upload, Change Gmail & Reset Password\n• Global Cloud Song Cache & Background Official Video Prefetch for a smoother Lyrics & Video Switch\n• Faster Native Stream Resolver, Fullscreen Video Dock & 10s Blur Seek",
   "apps": [
@@ -17,10 +17,10 @@
         "Free Download"
       ],
       "rating": "4.9 ★",
-      "versionCode": 10,
-      "versionName": "1.1.7",
+      "versionCode": 11,
+      "versionName": "1.1.8",
       "apkUrl": "https://drive.google.com/file/d/1sAhWHLgLHomktHMLU4JddRHR-qIsZUgb/view?usp=drivesdk",
-      "apkFilename": "Ascent-music-v1.1.7.apk",
+      "apkFilename": "Ascent-music-v1.1.8.apk",
       "updatedOn": "Dec 2026",
       "changelog": "• Ascent Account Cloud Auth (Sign Up, Log In, 6-Digit Gmail OTP & Real 1-Tap Google OAuth)\n• Dedicated Ascent Account Profile Manager with Cloudinary Avatar Upload, Change Gmail & Reset Password\n• Global Cloud Song Cache & Background Official Video Prefetch for a smoother Lyrics & Video Switch\n• Faster Native Stream Resolver, Fullscreen Video Dock & 10s Blur Seek",
       "worksOn": "All Android Phones (7.0+)",
