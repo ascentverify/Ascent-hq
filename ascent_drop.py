@@ -5,7 +5,7 @@ import uuid
 import hmac
 import html
 import json
-import random
+import secrets
 import sqlite3
 import threading
 from datetime import datetime, timezone, timedelta
@@ -25,22 +25,6 @@ MAX_EXPIRY_MIN = 30
 router = APIRouter()
 _DB_LOCK = threading.Lock()
 _CLEANER_STARTED = False
-
-WORDS_A = [
-    "lunar", "velvet", "obsidian", "silver", "polar", "silent", "crystal", "frost",
-    "shadow", "prism", "nova", "quartz", "drift", "cobalt", "amber", "mist",
-    "echo", "onyx", "zenith", "pulse", "vapor", "glacier", "orbit", "spark"
-]
-WORDS_B = [
-    "wave", "glass", "bloom", "ridge", "beam", "stone", "cloud", "tide",
-    "crest", "spire", "flare", "trail", "vault", "frame", "arc", "core",
-    "leaf", "dune", "peak", "halo", "ray", "drop", "line", "wind"
-]
-WORDS_C = [
-    "fox", "owl", "lynx", "hawk", "wolf", "swan", "kite", "seal",
-    "moth", "wren", "stag", "orca", "dove", "crow", "hare", "ibis",
-    "koi", "puma", "lark", "fern", "pine", "reed", "moss", "sage"
-]
 
 
 def _drop_apk_metadata() -> dict:
@@ -144,12 +128,14 @@ def _format_size(num: int) -> str:
 
 
 def _generate_unique_slug(conn: sqlite3.Connection) -> str:
+    # 128 bits of cryptographically secure randomness; hex is URL-safe and
+    # remains compatible with the existing slug validation regex.
     for _ in range(25):
-        slug = f"{random.choice(WORDS_A)}-{random.choice(WORDS_B)}-{random.choice(WORDS_C)}"
+        slug = secrets.token_hex(16)
         cur = conn.execute("SELECT 1 FROM drops WHERE slug = ?", (slug,))
         if cur.fetchone() is None:
             return slug
-    return f"drop-{uuid.uuid4().hex[:8]}"
+    raise RuntimeError("Could not generate a unique Drop link.")
 
 
 def _delete_s3_object(object_key: str):
