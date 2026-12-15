@@ -80,6 +80,44 @@
           "desc": "Clean cinema playback with zero pop-up interruptions"
         }
       ]
+    },
+    {
+      "id": "ascent-drop",
+      "name": "Ascent Drop",
+      "developer": "Ascent Official · Cloud File Sharing",
+      "icon": "/assets/ascent-drop-icon.png",
+      "tags": [
+        "Up to 2 GB",
+        "5–30 Min Auto-Delete",
+        "Liquid Glass UI"
+      ],
+      "rating": "4.9 ★",
+      "versionCode": 1,
+      "versionName": "1.0.0",
+      "apkUrl": "https://drive.google.com/file/d/1u-Gc83OxGZukpB7Z8K69hckDMbz93W3n/view?usp=drivesdk",
+      "apkFilename": "Ascent-Drop-v1.0.apk",
+      "updatedOn": "Dec 2026",
+      "changelog": "• Universal file sharing up to 2 GB per file with direct high-speed cloud transfer\n• Custom 5 to 30 minute self-destruct timer with automatic cloud wipe on expiry\n• Instant Delete Kill-Switch to manually expire links and erase files anytime\n• Clean short links (/ascent-drop/random-words), QR code sharing & iPhone Liquid Glass UI",
+      "worksOn": "All Android Phones (7.0+)",
+      "dataPrivacy": "Zero Trace · Auto-Deleted on Expiry",
+      "features": [
+        {
+          "title": "2 GB Universal Transfers",
+          "desc": "Share any file type (videos, APKs, ZIPs, docs) up to 2 GB directly"
+        },
+        {
+          "title": "5–30 Min Auto-Destruct",
+          "desc": "Links & cloud files wipe themselves automatically when time runs out"
+        },
+        {
+          "title": "Instant Kill-Switch",
+          "desc": "Delete any active link and cloud file immediately with one confirmation"
+        },
+        {
+          "title": "iPhone Liquid Glass UI",
+          "desc": "Pure black & white glassmorphism with live countdowns and QR sharing"
+        }
+      ]
     }
   ],
   "storeName": "Ascent App Store"

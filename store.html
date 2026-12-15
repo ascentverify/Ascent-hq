@@ -259,7 +259,7 @@ details.faq[open] summary::after{content:'\2212'}
 <h2 class="h2">Other apps<br>from Ascent</h2>
 <p class="p" style="max-width:600px;margin-top:28px">More apps live in the same place. Every APK on the Ascent App Store installs in one tap, with no third-party redirects.</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:24px;margin-top:64px">
-<a href="/ascent-drop" class="app-card" style="display:flex;align-items:center;gap:20px;padding:22px;border:1px solid rgba(255,255,255,.14);border-radius:18px;background:rgba(255,255,255,.035);transition:transform .2s ease,border-color .2s ease"><img src="/assets/ascent-drop-icon.png" alt="Ascent Drop icon" width="72" height="72" style="width:72px;height:72px;border-radius:18px"><span><b style="display:block;font-size:22px">Ascent Drop</b><small style="display:block;margin-top:6px;color:#a3aca7">Temporary 2 GB file sharing · 5–30 minute auto-delete</small></span><span style="margin-left:auto;font-size:24px;color:#fff">↗</span></a>
+
 <div id="otherApps" style="display:contents"></div>
 </div>
 </div>
@@ -439,7 +439,7 @@ function appCard(a){
   +(logs?'<p class="p" style="font-size:16px">'+esc(logs)+'</p>':'')
   +'<dl class="specs"><div><dt>Version</dt><dd>'+esc(ver)+'</dd></div><div><dt>File size</dt><dd>'+esc(a.size||'Original APK')+'</dd></div><div><dt>Rating</dt><dd>'+esc(a.rating||'4.9 ★')+'</dd></div><div><dt>Works on</dt><dd>'+esc(a.worksOn||'All Android Phones (7.0+)')+'</dd></div></dl>'
   +(feats?'<ul class="feats">'+feats+'</ul>':'')
-  +'<div class="acts" style="margin-top:auto"><button type="button" class="btn b1 js-dl" data-app="'+esc(a.id)+'">'+DLICON+'<span class="dl-l">Download</span></button><a class="btn b2" href="'+(a.id==='ascent-music'?'#about':'#'+esc(a.id))+'">'+(a.id==='ascent-music'?'About the app':'View app')+'</a></div>'
+  +'<div class="acts" style="margin-top:auto"><button type="button" class="btn b1 js-dl" data-app="'+esc(a.id)+'">'+DLICON+'<span class="dl-l">Download</span></button><a class="btn b2" href="'+(a.id==='ascent-music'?'#about':(a.id==='ascent-drop'?'/ascent-drop':'#'+esc(a.id)))+'">'+(a.id==='ascent-music'?'About the app':'View app')+'</a></div>'
   +'<p class="p" style="font-size:14px">'+esc(a.dlNote||'Downloads directly on this page · 100% Safe & Verified')+'</p>'
   +'</article>';
 }
@@ -503,7 +503,7 @@ function appView(a){
   +'<details class="faq"><summary><span class="rn">Where do I get help?</span></summary><p class="p faq-a">Message Ascent Support on WhatsApp using the link below and we will help you install.</p></details></div></section>';
  h+='<section id="av-others" class="w" style="padding-bottom:130px"><h2 class="h2">Other apps<br>from Ascent</h2><div style="margin-top:64px;border-top:1px solid rgba(255,255,255,.14)">'
   +STORE_APPS.map(function(x){
-   var me=x.id===a.id,href=x.id==='ascent-music'?'#ascent-music':'#'+esc(x.id);
+   var me=x.id===a.id,href=x.id==='ascent-music'?'#ascent-music':(x.id==='ascent-drop'?'/ascent-drop':'#'+esc(x.id));
    return '<div class="row" style="align-items:center"><a href="'+href+'" style="display:flex;align-items:center;gap:20px;min-width:0">'+iconHtml(x,'appc-ic sm')+'<span><span class="rn" style="display:block">'+esc(x.name)+'</span><span class="p" style="font-size:15px">'+esc(x.developer||'')+' · v'+esc(x.versionName||'1.0')+' · '+esc(x.size||'')+'</span></span></a>'
     +'<span class="acts">'+(me?'<span style="color:#22c55e;font-weight:600">Viewing ✓</span>':'<a class="btn b2" href="'+href+'">View app</a>')+'<button type="button" class="btn b1 js-dl" data-app="'+esc(x.id)+'" data-fmt="short"><span class="dl-l">Download</span></button></span></div>';
   }).join('')+'</div></section>';

@@ -62,9 +62,15 @@ def _drop_apk_metadata() -> dict:
             item = {**item, **candidate}
             break
     env_url = (os.environ.get("ASCENT_DROP_APK_URL") or "").strip()
+    apk_filename = os.path.basename(str(item.get("apkFilename") or "Ascent-Drop-v1.0.apk").strip()) or "Ascent-Drop-v1.0.apk"
+    raw_url = str(item.get("apkUrl") or env_url).strip()
+    if raw_url.startswith("http://") or raw_url.startswith("https://"):
+        resolved_apk_url = f"/download/{apk_filename}"
+    else:
+        resolved_apk_url = raw_url
     return {
-        "apk_url": str(item.get("apkUrl") or env_url).strip(),
-        "apk_filename": str(item.get("apkFilename") or "Ascent-drop.apk").strip(),
+        "apk_url": resolved_apk_url,
+        "apk_filename": apk_filename,
         "version_name": str(item.get("versionName") or "").strip(),
         "size": str(item.get("size") or "").strip(),
         "updated_on": str(item.get("updatedOn") or "").strip(),
