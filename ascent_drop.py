@@ -363,7 +363,7 @@ async def api_drop_info(slug: str):
 async def api_drop_download_redirect(slug: str):
     item = _fetch_valid_drop(slug)
     if not item:
-        return RedirectResponse(f"/ascent-drop/{slug}")
+        return HTMLResponse(_expired_page(), status_code=410)
     s3, cfg = _s3_client()
     if not s3:
         return JSONResponse({"ok": False, "error": "Storage unavailable."}, status_code=500)
@@ -384,263 +384,50 @@ async def api_drop_download_redirect(slug: str):
 
 
 _GLASS_CSS = """
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
+*{box-sizing:border-box} html{scroll-behavior:smooth}
 body{margin:0;background:#000;color:#fff;font-family:'Inter Tight',-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-a{color:inherit;text-decoration:none}
-.bg-glow{position:fixed;inset:0;pointer-events:none;z-index:0;background:
-  radial-gradient(600px 420px at 18% 12%,rgba(255,255,255,.11),transparent 65%),
-  radial-gradient(520px 380px at 84% 78%,rgba(255,255,255,.08),transparent 65%)}
+a{color:inherit;text-decoration:none}.bg-glow{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(600px 420px at 18% 12%,rgba(255,255,255,.11),transparent 65%),radial-gradient(520px 380px at 84% 78%,rgba(255,255,255,.08),transparent 65%)}
 .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,48px)}
 .glass{background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.16);box-shadow:0 24px 70px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.22);backdrop-filter:blur(26px) saturate(140%);-webkit-backdrop-filter:blur(26px) saturate(140%);border-radius:28px}
-.pill{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 28px;border-radius:999px;font-weight:700;font-size:15px;letter-spacing:-.01em;transition:transform .18s ease,opacity .18s ease,background .18s ease;cursor:pointer;border:1px solid transparent}
-.pill:active{transform:scale(.97)}
-.pill-w{background:#fff;color:#000}
-.pill-w:hover{opacity:.9}
-.pill-g{background:rgba(255,255,255,.07);color:#fff;border-color:rgba(255,255,255,.22);backdrop-filter:blur(16px)}
-.pill-g:hover{background:rgba(255,255,255,.14)}
-.badge{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#e5e5e5}
-.dot{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff}
-.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:26px 0;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px;letter-spacing:.26em}
-.brand img{width:40px;height:40px;border-radius:11px}
-.nav-links{display:flex;align-items:center;gap:24px;font-size:14px;color:#b8b8b8;flex-wrap:wrap}
-.nav-links a:hover{color:#fff}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 28px;border-radius:999px;font-weight:700;font-size:15px;letter-spacing:-.01em;transition:transform .18s ease,opacity .18s ease,background .18s ease;cursor:pointer;border:1px solid transparent}.pill:active{transform:scale(.97)}.pill-w{background:#fff;color:#000}.pill-w:hover{opacity:.9}.pill-g{background:rgba(255,255,255,.07);color:#fff;border-color:rgba(255,255,255,.22);backdrop-filter:blur(16px)}.pill-g:hover{background:rgba(255,255,255,.14)}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#e5e5e5}.dot{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff}.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:26px 0;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px;letter-spacing:.26em}.brand img{width:40px;height:40px;border-radius:11px}.nav-links{display:flex;align-items:center;gap:24px;font-size:14px;color:#b8b8b8;flex-wrap:wrap}.nav-links a:hover{color:#fff}
+
 """
+def page_shell(title, body, extra_css=''):
+    return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#000000"><link rel="icon" type="image/png" href="/assets/ascent-drop-icon.png"><title>' + html.escape(title) + ' · Ascent Drop</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>' + _GLASS_CSS + extra_css + '</style></head><body><div class="bg-glow"></div>' + body + '</body></html>'
 
 
-@router.get("/ascent-drop", response_class=HTMLResponse)
+def _expired_page():
+    body = '<div class="center"><div class="glass box"><span class="badge"><span class="dot" style="opacity:.4;box-shadow:none"></span>EXPIRED</span><h1>This Drop Has Vanished</h1><p>The timer ran out and the file was permanently deleted from Ascent Drop storage.</p><a class="pill pill-w" href="/ascent-drop">Explore Ascent Drop</a></div></div>'
+    css = '.center{min-height:100vh;display:grid;place-items:center;padding:24px}.box{max-width:440px;width:100%;padding:38px 30px;text-align:center}.box h1{margin:20px 0 10px;font-size:32px;letter-spacing:-.03em}.box p{margin:0 0 28px;color:#9f9f9f;font-size:15px;line-height:1.6}'
+    return page_shell('Drop Vanished', body, css)
+
+
+@router.get('/ascent-drop', response_class=HTMLResponse)
 async def ascent_drop_showcase():
     cfg = _blomp_cfg()
-    apk_url = cfg["apk_url"]
-    if apk_url:
-        dl_btn = f'<a class="pill pill-w" href="{html.escape(apk_url)}">Download Ascent Drop APK</a>'
-    else:
-        dl_btn = '<span class="pill pill-w" style="opacity:.65;cursor:default">APK Coming Soon · v1.0</span>'
-
-    page = f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#000000">
-<link rel="icon" type="image/png" href="/favicon.png">
-<title>Ascent Drop — 2 GB Instant Self-Destruct File Sharing | Ascent HQ</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-{_GLASS_CSS}
-.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:48px;align-items:center;padding:42px 0 84px}
-h1{margin:18px 0 0;font-weight:800;font-size:clamp(48px,7.8vw,108px);line-height:.92;letter-spacing:-.045em}
-.sub{margin:24px 0 0;font-size:18px;line-height:1.6;color:#a8a8a8;max-width:500px}
-.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
-.phone{max-width:340px;margin:0 auto;padding:20px;border-radius:42px}
-.phone-top{width:96px;height:24px;border-radius:999px;background:#000;border:1px solid rgba(255,255,255,.15);margin:0 auto 20px}
-.drop-zone{border:1px dashed rgba(255,255,255,.32);border-radius:22px;padding:28px 18px;text-align:center;background:rgba(255,255,255,.04)}
-.ring{width:64px;height:64px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);animation:pulse 2.6s ease-in-out infinite}
-@keyframes pulse{{0%,100%{{transform:scale(1);box-shadow:0 0 0 0 rgba(255,255,255,.28)}}50%{{transform:scale(1.05);box-shadow:0 0 0 14px rgba(255,255,255,0)}}}}
-.chips{display:flex;justify-content:space-between;gap:6px;margin-top:18px}
-.chip{flex:1;padding:9px 0;text-align:center;border-radius:12px;font-size:12px;font-weight:700;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#bbb}
-.chip.on{background:#fff;color:#000;border-color:#fff}
-.mock-link{margin-top:16px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);font-size:12px;color:#d4d4d4;display:flex;justify-content:space-between;align-items:center}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;padding:10px 0 80px}
-.stat-card{padding:26px}
-.stat-card b{display:block;font-size:clamp(34px,4.5vw,52px);font-weight:800;letter-spacing:-.04em}
-.stat-card span{display:block;margin-top:6px;color:#9e9e9e;font-size:15px}
-.sec-title{font-size:clamp(34px,5vw,64px);font-weight:800;letter-spacing:-.035em;margin:0 0 36px;line-height:1}
-.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:20px;margin-bottom:90px}
-.feat{padding:28px}
-.feat h3{margin:0 0 10px;font-size:21px;font-weight:700;letter-spacing:-.02em}
-.feat p{margin:0;color:#a3a3a3;font-size:15px;line-height:1.6}
-.step-num{font-size:12px;font-weight:700;letter-spacing:.2em;color:#8a8a8a;margin-bottom:10px}
-footer{border-top:1px solid rgba(255,255,255,.12);padding:32px 0;color:#8e8e8e;font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}
-</style>
-</head>
-<body>
-<div class="bg-glow"></div>
-<div class="wrap">
-  <header class="nav">
-    <a class="brand" href="/"><img src="/favicon.png" alt="Ascent">ASCENT</a>
-    <nav class="nav-links">
-      <a href="/">Ascent Music</a>
-      <a href="/#movie-box">Movie Box</a>
-      <a href="#features">Features</a>
-      <a href="#how">How it Works</a>
-    </nav>
-  </header>
-
-  <section class="hero">
-    <div>
-      <span class="badge"><span class="dot"></span>ASCENT DROP · LIQUID GLASS</span>
-      <h1>Drop it.<br>Share it.<br><span style="color:#9e9e9e">Vanish.</span></h1>
-      <p class="sub">Send files up to 2 GB with a clean short link that self-destructs in 5 to 30 minutes. Zero clutter, zero permanent storage, pure black-and-white Liquid Glass.</p>
-      <div class="cta-row">
-        {dl_btn}
-        <a class="pill pill-g" href="#features">Explore Specs</a>
-      </div>
-    </div>
-
-    <div class="glass phone" aria-label="Ascent Drop App Preview">
-      <div class="phone-top"></div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-        <strong style="font-size:17px">Ascent Drop</strong>
-        <span style="font-size:12px;color:#a3a3a3">Max 2 GB</span>
-      </div>
-      <div class="drop-zone">
-        <div class="ring">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
-        </div>
-        <div style="font-weight:700;font-size:16px">Tap to Select File</div>
-        <div style="font-size:12px;color:#999;margin-top:4px">Direct high-speed cloud transfer</div>
-      </div>
-      <div style="font-size:12px;color:#9a9a9a;margin-top:18px;letter-spacing:.08em;text-transform:uppercase">Auto-Delete Timer</div>
-      <div class="chips">
-        <div class="chip">5m</div>
-        <div class="chip">10m</div>
-        <div class="chip on">15m</div>
-        <div class="chip">20m</div>
-        <div class="chip">30m</div>
-      </div>
-      <div class="mock-link">
-        <span>/ascent-drop/lunar-wave-fox</span>
-        <strong style="color:#fff">Copy</strong>
-      </div>
-    </div>
-  </section>
-
-  <section class="stats">
-    <div class="glass stat-card"><b>2 GB</b><span>Max file size per drop</span></div>
-    <div class="glass stat-card"><b>5–30m</b><span>Custom self-destruct window</span></div>
-    <div class="glass stat-card"><b>0 Trace</b><span>Auto-deleted from cloud bucket</span></div>
-    <div class="glass stat-card"><b>Direct</b><span>No server bottleneck</span></div>
-  </section>
-
-  <section id="features">
-    <h2 class="sec-title">Built for speed &amp; privacy.</h2>
-    <div class="grid3">
-      <div class="glass feat"><h3>Up to 2 GB Transfers</h3><p>Direct cloud upload pipeline handles large APKs, 4K videos, and ZIP archives without slowing down.</p></div>
-      <div class="glass feat"><h3>5 to 30 Min Auto-Destruct</h3><p>Pick the exact lifetime for your link. Once the countdown hits zero, the file is wiped from storage.</p></div>
-      <div class="glass feat"><h3>Memorable Short Links</h3><p>Every upload generates a clean, readable URL like /ascent-drop/lunar-wave-fox ready to paste anywhere.</p></div>
-      <div class="glass feat"><h3>iPhone Liquid Glass UI</h3><p>Pure black primary and crisp white secondary aesthetic with frosted glass depth and smooth motion.</p></div>
-      <div class="glass feat"><h3>Instant Browser Download</h3><p>Receivers do not need the app — open the link in any browser and download directly at full speed.</p></div>
-      <div class="glass feat"><h3>Zero Account Needed</h3><p>No sign-ups, no ads, and no tracking. Just drop your file, share the link, and move on.</p></div>
-    </div>
-  </section>
-
-  <section id="how">
-    <h2 class="sec-title">Three steps. Gone in minutes.</h2>
-    <div class="grid3">
-      <div class="glass feat"><div class="step-num">STEP 01</div><h3>Select Any File</h3><p>Pick any photo, video, document, or archive up to 2 GB inside the Ascent Drop app.</p></div>
-      <div class="glass feat"><div class="step-num">STEP 02</div><h3>Set Timer (5–30 Min)</h3><p>Choose how long the link stays alive before automatic cloud deletion kicks in.</p></div>
-      <div class="glass feat"><div class="step-num">STEP 03</div><h3>Share &amp; Auto-Vanish</h3><p>Copy the short link or share the QR code. When time expires, the drop disappears forever.</p></div>
-    </div>
-  </section>
-
-  <footer>
-    <span>© 2026 Ascent Official · Ascent Drop</span>
-    <a href="/">Back to Ascent App Store</a>
-  </footer>
-</div>
-</body>
-</html>"""
-    return HTMLResponse(page)
+    apk_url = html.escape(cfg['apk_url'], quote=True)
+    dl_btn = '<a class="pill pill-w" href="' + apk_url + '">Download Ascent Drop APK</a>' if apk_url else '<span class="pill pill-w" style="opacity:.65;cursor:default">APK Coming Soon · v1.0</span>'
+    body = """<div class="wrap"><header class="nav"><a class="brand" href="/"><img src="/assets/ascent-drop-icon.png" alt="Ascent Drop">ASCENT</a><nav class="nav-links"><a href="/">Ascent Music</a><a href="/#movie-box">Movie Box</a><a href="#features">Features</a><a href="#how">How it Works</a></nav></header>
+<section class="hero"><div><span class="badge"><span class="dot"></span>ASCENT DROP · LIQUID GLASS</span><h1>Drop it.<br>Share it.<br><span>Vanish.</span></h1><p class="sub">Send files up to 2 GB with a clean short link that self-destructs in 5 to 30 minutes. Zero clutter, zero permanent storage.</p><div class="cta-row">__DL_BTN__<a class="pill pill-g" href="#features">Explore Specs</a></div></div><div class="hero-art"><video autoplay muted loop playsinline preload="metadata" poster="/assets/drop-hero-poster.jpg" src="/assets/drop-hero.mp4" aria-hidden="true"></video><div class="hero-art-overlay"></div><div class="glass phone"><div class="phone-top"></div><strong>Ascent Drop</strong><span class="max">Max 2 GB</span><div class="drop-zone"><div class="ring">↑</div><b>Tap to Select File</b><small>Direct high-speed cloud transfer</small></div><label>Auto-Delete Timer</label><div class="chips"><i>5m</i><i>10m</i><i class="on">15m</i><i>20m</i><i>30m</i></div><div class="mock-link"><span>/ascent-drop/lunar-wave-fox</span><b>Copy</b></div></div></div></section>
+<section class="stats"><div class="glass stat-card"><b>2 GB</b><span>Max file size</span></div><div class="glass stat-card"><b>5–30m</b><span>Auto-destruct window</span></div><div class="glass stat-card"><b>0 Trace</b><span>Cloud wipe</span></div><div class="glass stat-card"><b>Direct</b><span>High-speed transfer</span></div></section>
+<section class="visual-grid"><div class="visual-card"><img src="/assets/drop-phone.jpg" alt="Ascent Drop app on a smartphone"><div><small>01 · DROP FROM ANYWHERE</small><h2>Designed for the hand.</h2><p>One focused screen for selecting a file, setting a timer and copying a private link.</p></div></div><div class="visual-card reverse"><img src="/assets/drop-vault.jpg" alt="Frosted glass vault dissolving into light"><div><small>02 · ZERO TRACE</small><h2>When time is up, it is gone.</h2><p>Every drop cleans itself from the database and cloud bucket after the countdown expires.</p></div></div></section>
+<section class="wide"><img src="/assets/drop-wide.jpg" alt="Light beams through frosted glass"><div><small>03 · DIRECT TRANSFER</small><h2>Large files. No bottleneck.</h2><p>Uploads and downloads travel directly between your browser and Blomp S3-compatible storage.</p></div></section>
+<section id="features"><h2 class="sec-title">Built for speed &amp; privacy.</h2><div class="grid3"><div class="glass feat"><h3>Up to 2 GB</h3><p>Send videos, APKs, archives and documents without passing through app server RAM or disk.</p></div><div class="glass feat"><h3>5 to 30 minutes</h3><p>Choose a precise lifetime, then let the triple-layer cleanup remove the file.</p></div><div class="glass feat"><h3>Memorable links</h3><p>Readable three-word slugs are easy to paste, remember and share.</p></div><div class="glass feat"><h3>Liquid Glass UI</h3><p>Pure black primary, white secondary, crisp borders and frosted depth.</p></div><div class="glass feat"><h3>Browser download</h3><p>Receivers do not need the app. Open the link and download directly.</p></div><div class="glass feat"><h3>No account needed</h3><p>No sign-up, no ads and no permanent file library.</p></div></div></section>
+<section id="how"><h2 class="sec-title">Three steps. Gone in minutes.</h2><div class="grid3"><div class="glass feat"><div class="step-num">STEP 01</div><h3>Select any file</h3><p>Choose a photo, video, document or archive up to 2 GB.</p></div><div class="glass feat"><div class="step-num">STEP 02</div><h3>Set a timer</h3><p>Pick a five to thirty minute window before automatic deletion.</p></div><div class="glass feat"><div class="step-num">STEP 03</div><h3>Share &amp; vanish</h3><p>Copy the link. When time expires, the drop disappears forever.</p></div></div></section><footer><span>© 2026 Ascent Official · Ascent Drop</span><a href="/">Back to Ascent App Store</a></footer></div>""".replace('__DL_BTN__', dl_btn)
+    css = """.hero{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:48px;align-items:center;padding:42px 0 84px}.hero h1{margin:18px 0 0;font-weight:800;font-size:clamp(48px,7.8vw,108px);line-height:.92;letter-spacing:-.045em}.hero h1 span{color:#9e9e9e}.sub{margin:24px 0 0;font-size:18px;line-height:1.6;color:#a8a8a8;max-width:500px}.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}.hero-art{position:relative;min-height:580px;display:grid;place-items:center;overflow:hidden;border-radius:34px;background:#050505}.hero-art>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.6}.hero-art-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.65))}.phone{position:relative;z-index:1;width:min(340px,86%);padding:20px;border-radius:42px}.phone-top{width:96px;height:24px;border-radius:999px;background:#000;border:1px solid rgba(255,255,255,.15);margin:0 auto 20px}.phone .max{float:right;color:#a3a3a3;font-size:12px}.drop-zone{clear:both;margin-top:28px;border:1px dashed rgba(255,255,255,.32);border-radius:22px;padding:28px 18px;text-align:center;background:rgba(255,255,255,.04)}.ring{width:64px;height:64px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);font-size:30px}.drop-zone small{display:block;color:#999;margin-top:6px}.phone label{display:block;font-size:12px;color:#9a9a9a;margin-top:18px;letter-spacing:.08em;text-transform:uppercase}.chips{display:flex;justify-content:space-between;gap:6px;margin-top:10px}.chip,.chips i{flex:1;padding:9px 0;text-align:center;border-radius:12px;font-size:12px;font-weight:700;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#bbb;font-style:normal}.chips .on{background:#fff;color:#000;border-color:#fff}.mock-link{margin-top:16px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);font-size:11px;color:#d4d4d4;display:flex;justify-content:space-between;align-items:center}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;padding:10px 0 100px}.stat-card{padding:26px}.stat-card b{display:block;font-size:clamp(34px,4.5vw,52px);font-weight:800;letter-spacing:-.04em}.stat-card span{display:block;margin-top:6px;color:#9e9e9e;font-size:15px}.visual-grid{display:grid;gap:100px;padding-bottom:110px}.visual-card{display:grid;grid-template-columns:minmax(260px,42%) 1fr;gap:clamp(28px,7vw,100px);align-items:center}.visual-card.reverse{grid-template-columns:1fr minmax(260px,42%)}.visual-card.reverse img{grid-column:2;grid-row:1}.visual-card.reverse div{grid-column:1;grid-row:1}.visual-card img,.wide img{width:100%;display:block;object-fit:cover;border-radius:28px;border:1px solid rgba(255,255,255,.14)}.visual-card img{aspect-ratio:4/5}.visual-card small,.wide small{color:#aaa;letter-spacing:.16em;font-size:11px}.visual-card h2,.wide h2{font-size:clamp(32px,5vw,64px);line-height:1;letter-spacing:-.04em;margin:18px 0}.visual-card p,.wide p{font-size:17px;line-height:1.65;color:#a3a3a3;max-width:500px}.wide{padding-bottom:130px}.wide{position:relative}.wide img{aspect-ratio:21/9}.wide div{margin-top:26px}.sec-title{font-size:clamp(34px,5vw,64px);font-weight:800;letter-spacing:-.035em;margin:0 0 36px;line-height:1}.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:20px;margin-bottom:100px}.feat{padding:28px}.feat h3{margin:0 0 10px;font-size:21px;font-weight:700;letter-spacing:-.02em}.feat p{margin:0;color:#a3a3a3;font-size:15px;line-height:1.6}.step-num{font-size:12px;font-weight:700;letter-spacing:.2em;color:#8a8a8a;margin-bottom:10px}footer{border-top:1px solid rgba(255,255,255,.12);padding:32px 0;color:#8e8e8e;font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}@media(max-width:680px){.hero-art{min-height:500px}.visual-card,.visual-card.reverse{grid-template-columns:1fr}.visual-card.reverse img,.visual-card.reverse div{grid-column:auto;grid-row:auto}.visual-card.reverse img{order:0}.visual-card.reverse div{order:1}}"""
+    return HTMLResponse(page_shell('Ascent Drop', body, css))
 
 
-@router.get("/ascent-drop/{slug}", response_class=HTMLResponse)
+@router.get('/ascent-drop/{slug}', response_class=HTMLResponse)
 async def ascent_drop_download_page(slug: str):
     item = _fetch_valid_drop(slug)
     if not item:
-        expired_html = f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#000000">
-<link rel="icon" type="image/png" href="/favicon.png">
-<title>Drop Vanished · Ascent Drop</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700;800&display=swap" rel="stylesheet">
-<style>
-{_GLASS_CSS}
-.center{{min-height:100vh;display:grid;place-items:center;padding:24px}}
-.box{{max-width:440px;width:100%;padding:38px 30px;text-align:center}}
-</style>
-</head>
-<body>
-<div class="bg-glow"></div>
-<div class="center">
-  <div class="glass box">
-    <span class="badge"><span class="dot" style="opacity:.4;box-shadow:none"></span>EXPIRED</span>
-    <h1 style="margin:20px 0 10px;font-size:32px;letter-spacing:-.03em">This Drop Has Vanished</h1>
-    <p style="margin:0 0 28px;color:#9f9f9f;font-size:15px;line-height:1.6">The timer ran out and the file was permanently deleted from Ascent Drop storage.</p>
-    <a class="pill pill-w" href="/ascent-drop">Explore Ascent Drop</a>
-  </div>
-</div>
-</body>
-</html>"""
-        return HTMLResponse(expired_html, status_code=410)
-
-    safe_name = html.escape(item["filename"])
-    size_label = html.escape(_format_size(item["file_size"]))
-    rem = int(item["remaining_seconds"])
-    safe_slug = html.escape(item["slug"])
-
-    valid_html = f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#000000">
-<link rel="icon" type="image/png" href="/favicon.png">
-<title>{safe_name} · Ascent Drop</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700;800&display=swap" rel="stylesheet">
-<style>
-{_GLASS_CSS}
-.center{{min-height:100vh;display:grid;place-items:center;padding:24px}}
-.box{{max-width:470px;width:100%;padding:36px 28px;text-align:center}}
-.fname{{margin:18px 0 6px;font-size:24px;font-weight:800;letter-spacing:-.02em;word-break:break-word}}
-.meta{{color:#a3a3a3;font-size:15px;margin-bottom:24px}}
-.timer{{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);font-size:20px;font-weight:800;letter-spacing:.04em;margin-bottom:26px}}
-</style>
-</head>
-<body>
-<div class="bg-glow"></div>
-<div class="center">
-  <div class="glass box" id="card">
-    <span class="badge"><span class="dot"></span>ASCENT DROP · LIVE</span>
-    <div class="fname">{safe_name}</div>
-    <div class="meta">{size_label} · Auto-deletes when timer hits 00:00</div>
-    <div class="timer" id="timerBox"><span>Expires in</span><span id="cd">--:--</span></div>
-    <div style="display:grid;gap:12px">
-      <a class="pill pill-w" id="dlBtn" href="/api/drop/file/{safe_slug}">Download File</a>
-      <a class="pill pill-g" href="/ascent-drop">Get Ascent Drop App</a>
-    </div>
-  </div>
-</div>
-<script>
-(function(){{
-  var left = {rem};
-  var cd = document.getElementById('cd');
-  function fmt(s){{
-    var m = Math.floor(s / 60), r = s % 60;
-    return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
-  }}
-  function tick(){{
-    if(left <= 0){{
-      document.getElementById('card').innerHTML =
-        '<span class="badge">EXPIRED</span>' +
-        '<h1 style="margin:20px 0 10px;font-size:30px;letter-spacing:-.03em">This Drop Has Vanished</h1>' +
-        '<p style="margin:0 0 26px;color:#9f9f9f;font-size:15px;line-height:1.6">The timer ran out and this file has been removed.</p>' +
-        '<a class="pill pill-w" href="/ascent-drop">Explore Ascent Drop</a>';
-      return;
-    }}
-    cd.textContent = fmt(left);
-    left -= 1;
-    setTimeout(tick, 1000);
-  }}
-  tick();
-}})();
-</script>
-</body>
-</html>"""
-    return HTMLResponse(valid_html)
+        return HTMLResponse(_expired_page(), status_code=410)
+    safe_name = html.escape(item['filename'])
+    size_label = html.escape(_format_size(item['file_size']))
+    safe_slug = html.escape(item['slug'], quote=True)
+    rem = max(0, int(item['remaining_seconds']))
+    body = '<div class="center"><div class="glass box" id="card"><span class="badge"><span class="dot"></span>ASCENT DROP · LIVE</span><div class="fname">__NAME__</div><div class="meta">__SIZE__ · Auto-deletes when timer hits 00:00</div><div class="timer"><span>Expires in</span><span id="cd">--:--</span></div><div class="actions"><a class="pill pill-w" href="/api/drop/file/__SLUG__">Download File</a><a class="pill pill-g" href="/ascent-drop">Get Ascent Drop App</a></div></div></div><script>(function(){var left=__REM__,cd=document.getElementById("cd"),card=document.getElementById("card");function fmt(s){var m=Math.floor(s/60),r=s%60;return (m<10?"0":"")+m+":"+(r<10?"0":"")+r}function tick(){if(left<=0){card.innerHTML="<span class=badge>EXPIRED</span><h1>This Drop Has Vanished</h1><p>The timer ran out and this file has been removed.</p><a class=pill href=/ascent-drop>Explore Ascent Drop</a>";return}cd.textContent=fmt(left);left--;setTimeout(tick,1000)}tick()})();</script>'.replace('__NAME__', safe_name).replace('__SIZE__', size_label).replace('__SLUG__', safe_slug).replace('__REM__', str(rem))
+    css = '.center{min-height:100vh;display:grid;place-items:center;padding:24px}.box{max-width:470px;width:100%;padding:36px 28px;text-align:center}.fname{margin:18px 0 6px;font-size:24px;font-weight:800;word-break:break-word}.meta{color:#a3a3a3;font-size:15px;margin-bottom:24px}.timer{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);font-size:20px;font-weight:800;letter-spacing:.04em;margin-bottom:26px}.actions{display:grid;gap:12px}.box h1{margin:20px 0 10px;font-size:30px;letter-spacing:-.03em}.box p{margin:0 0 26px;color:#9f9f9f;font-size:15px;line-height:1.6}'
+    return HTMLResponse(page_shell(item['filename'], body, css))
