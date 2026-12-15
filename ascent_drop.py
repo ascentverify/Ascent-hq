@@ -2,6 +2,7 @@ import os
 import re
 import time
 import uuid
+import hmac
 import html
 import json
 import random
@@ -109,10 +110,14 @@ def _init_db():
                 file_size INTEGER NOT NULL,
                 content_type TEXT NOT NULL,
                 created_at REAL NOT NULL,
-                expires_at REAL NOT NULL
+                expires_at REAL NOT NULL,
+                delete_token TEXT NOT NULL DEFAULT ''
             )
             """
         )
+        cols = [r[1] for r in conn.execute("PRAGMA table_info(drops)").fetchall()]
+        if "delete_token" not in cols:
+            conn.execute("ALTER TABLE drops ADD COLUMN delete_token TEXT NOT NULL DEFAULT ''")
         conn.commit()
         conn.close()
 
@@ -310,16 +315,17 @@ async def api_drop_complete(req: Request):
 
     now = time.time()
     expires_at = now + (expiry_minutes * 60)
+    delete_token = uuid.uuid4().hex
 
     with _DB_LOCK:
         conn = sqlite3.connect(DB_PATH)
         slug = _generate_unique_slug(conn)
         conn.execute(
             """
-            INSERT INTO drops (slug, object_key, filename, file_size, content_type, created_at, expires_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO drops (slug, object_key, filename, file_size, content_type, created_at, expires_at, delete_token)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            (slug, object_key, filename, real_size, content_type, now, expires_at),
+            (slug, object_key, filename, real_size, content_type, now, expires_at, delete_token),
         )
         conn.commit()
         conn.close()
@@ -334,6 +340,7 @@ async def api_drop_complete(req: Request):
             "file_size": real_size,
             "expires_at": exp_iso,
             "remaining_seconds": int(expires_at - now),
+            "delete_token": delete_token,
         }
     )
 
@@ -386,6 +393,42 @@ async def api_drop_info(slug: str):
             "expires_at": datetime.fromtimestamp(item["expires_at"], tz=timezone.utc).isoformat(),
         }
     )
+
+
+@router.post("/api/drop/delete/{slug}")
+async def api_drop_delete(slug: str, req: Request):
+    if not re.match(r"^[a-z0-9-]{3,64}$", slug or ""):
+        return JSONResponse({"ok": False, "error": "Invalid drop slug."}, status_code=400)
+    try:
+        body = await req.json()
+    except Exception:
+        body = {}
+    token = str((body or {}).get("delete_token") or "").strip()
+    if not token:
+        return JSONResponse({"ok": False, "error": "Missing delete_token."}, status_code=400)
+
+    object_key = None
+    with _DB_LOCK:
+        conn = sqlite3.connect(DB_PATH)
+        row = conn.execute(
+            "SELECT object_key, delete_token FROM drops WHERE slug = ?",
+            (slug,),
+        ).fetchone()
+        if not row:
+            conn.close()
+            return JSONResponse({"ok": True, "deleted": True, "slug": slug, "already_gone": True})
+        saved_token = str(row[1] or "")
+        if not saved_token or not hmac.compare_digest(saved_token, token):
+            conn.close()
+            return JSONResponse({"ok": False, "error": "Invalid delete token."}, status_code=403)
+        object_key = row[0]
+        conn.execute("DELETE FROM drops WHERE slug = ?", (slug,))
+        conn.commit()
+        conn.close()
+
+    if object_key:
+        _delete_s3_object(object_key)
+    return JSONResponse({"ok": True, "deleted": True, "slug": slug})
 
 
 @router.get("/api/drop/file/{slug}")
