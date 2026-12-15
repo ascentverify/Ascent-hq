@@ -3,6 +3,7 @@ import re
 import time
 import uuid
 import html
+import json
 import random
 import sqlite3
 import threading
@@ -41,6 +42,34 @@ WORDS_C = [
 ]
 
 
+def _drop_apk_metadata() -> dict:
+    """Read Ascent Drop's public APK metadata from version.json.
+
+    The metadata can be supplied either at the top level using ``drop`` or
+    inside ``apps`` as an item with id ``ascent-drop``. The environment URL is
+    retained as a backwards-compatible fallback until version.json is filled.
+    """
+    data = {}
+    try:
+        with open(os.path.join(BASE_DIR, "version.json"), "r", encoding="utf-8") as fh:
+            data = json.load(fh) or {}
+    except (OSError, ValueError, TypeError):
+        data = {}
+    item = data.get("drop") if isinstance(data.get("drop"), dict) else {}
+    for candidate in data.get("apps", []):
+        if isinstance(candidate, dict) and candidate.get("id") == "ascent-drop":
+            item = {**item, **candidate}
+            break
+    env_url = (os.environ.get("ASCENT_DROP_APK_URL") or "").strip()
+    return {
+        "apk_url": str(item.get("apkUrl") or env_url).strip(),
+        "apk_filename": str(item.get("apkFilename") or "Ascent-drop.apk").strip(),
+        "version_name": str(item.get("versionName") or "").strip(),
+        "size": str(item.get("size") or "").strip(),
+        "updated_on": str(item.get("updatedOn") or "").strip(),
+    }
+
+
 def _blomp_cfg() -> dict:
     return {
         "endpoint": (os.environ.get("BLOMP_ENDPOINT") or "https://storage.blomp.com").strip(),
@@ -48,7 +77,7 @@ def _blomp_cfg() -> dict:
         "bucket": (os.environ.get("BLOMP_BUCKET") or "").strip(),
         "access_key": (os.environ.get("BLOMP_ACCESS_KEY") or "").strip(),
         "secret_key": (os.environ.get("BLOMP_SECRET_KEY") or "").strip(),
-        "apk_url": (os.environ.get("ASCENT_DROP_APK_URL") or "").strip(),
+        "apk_url": _drop_apk_metadata()["apk_url"],
         "public_url": (os.environ.get("ASCENT_PUBLIC_URL") or "https://ascent-hq.onrender.com").strip().rstrip("/"),
     }
 
@@ -405,17 +434,22 @@ def _expired_page():
 
 @router.get('/ascent-drop', response_class=HTMLResponse)
 async def ascent_drop_showcase():
-    cfg = _blomp_cfg()
-    apk_url = html.escape(cfg['apk_url'], quote=True)
-    dl_btn = '<a class="pill pill-w" href="' + apk_url + '">Download Ascent Drop APK</a>' if apk_url else '<span class="pill pill-w" style="opacity:.65;cursor:default">APK Coming Soon · v1.0</span>'
-    body = """<div class="wrap"><header class="nav"><a class="brand" href="/"><img src="/assets/ascent-drop-icon.png" alt="Ascent Drop">ASCENT</a><nav class="nav-links"><a href="/">Ascent Music</a><a href="/#movie-box">Movie Box</a><a href="#features">Features</a><a href="#how">How it Works</a></nav></header>
-<section class="hero"><div><span class="badge"><span class="dot"></span>ASCENT DROP · LIQUID GLASS</span><h1>Drop it.<br>Share it.<br><span>Vanish.</span></h1><p class="sub">Send files up to 2 GB with a clean short link that self-destructs in 5 to 30 minutes. Zero clutter, zero permanent storage.</p><div class="cta-row">__DL_BTN__<a class="pill pill-g" href="#features">Explore Specs</a></div></div><div class="hero-art"><video autoplay muted loop playsinline preload="metadata" poster="/assets/drop-hero-poster.jpg" src="/assets/drop-hero.mp4" aria-hidden="true"></video><div class="hero-art-overlay"></div><div class="glass phone"><div class="phone-top"></div><strong>Ascent Drop</strong><span class="max">Max 2 GB</span><div class="drop-zone"><div class="ring">↑</div><b>Tap to Select File</b><small>Direct high-speed cloud transfer</small></div><label>Auto-Delete Timer</label><div class="chips"><i>5m</i><i>10m</i><i class="on">15m</i><i>20m</i><i>30m</i></div><div class="mock-link"><span>/ascent-drop/lunar-wave-fox</span><b>Copy</b></div></div></div></section>
+    meta = _drop_apk_metadata()
+    apk_url = html.escape(meta['apk_url'], quote=True)
+    version = html.escape(meta['version_name'], quote=True)
+    updated = html.escape(meta['updated_on'], quote=True)
+    apk_label = 'Download Ascent Drop APK' + (f' · v{version}' if version else '')
+    dl_btn = '<a class="pill pill-w" href="' + apk_url + '" download>' + apk_label + '</a>' if apk_url else '<span class="pill pill-w" style="opacity:.65;cursor:default">APK Coming Soon</span>'
+    nav_dl = '<a class="nav-download" href="' + apk_url + '" download>Download APK</a>' if apk_url else '<span class="nav-download" style="opacity:.65;cursor:default">APK Coming Soon</span>'
+    meta_line = ('v' + version + (' · ' + updated if updated else '')) if version else 'APK details will appear here from version.json'
+    body = """<div class="wrap"><header class="nav"><a class="brand" href="/"><img src="/assets/ascent-drop-icon.png" alt="Ascent Drop">ASCENT DROP</a><nav class="nav-links"><a href="/">Ascent Music</a><a href="/#movie-box">Movie Box</a><a href="#features">Features</a><a href="#how">How it Works</a>__NAV_DL__</nav></header>
+<section class="hero"><div class="hero-copy"><span class="badge"><span class="dot"></span>ASCENT DROP · LIQUID GLASS</span><h1>Drop it.<br>Share it.<br><span>Vanish.</span></h1><p class="sub">Send files up to 2 GB with a clean short link that self-destructs in 5 to 30 minutes. Zero clutter, zero permanent storage.</p><div class="cta-row">__DL_BTN__<a class="pill pill-g" href="#features">Explore Specs</a></div><p class="download-meta">__META_LINE__</p></div></section>
 <section class="stats"><div class="glass stat-card"><b>2 GB</b><span>Max file size</span></div><div class="glass stat-card"><b>5–30m</b><span>Auto-destruct window</span></div><div class="glass stat-card"><b>0 Trace</b><span>Cloud wipe</span></div><div class="glass stat-card"><b>Direct</b><span>High-speed transfer</span></div></section>
 <section class="visual-grid"><div class="visual-card"><img src="/assets/drop-phone.jpg" alt="Ascent Drop app on a smartphone"><div><small>01 · DROP FROM ANYWHERE</small><h2>Designed for the hand.</h2><p>One focused screen for selecting a file, setting a timer and copying a private link.</p></div></div><div class="visual-card reverse"><img src="/assets/drop-vault.jpg" alt="Frosted glass vault dissolving into light"><div><small>02 · ZERO TRACE</small><h2>When time is up, it is gone.</h2><p>Every drop cleans itself from the database and cloud bucket after the countdown expires.</p></div></div></section>
 <section class="wide"><img src="/assets/drop-wide.jpg" alt="Light beams through frosted glass"><div><small>03 · DIRECT TRANSFER</small><h2>Large files. No bottleneck.</h2><p>Uploads and downloads travel directly between your browser and Blomp S3-compatible storage.</p></div></section>
 <section id="features"><h2 class="sec-title">Built for speed &amp; privacy.</h2><div class="grid3"><div class="glass feat"><h3>Up to 2 GB</h3><p>Send videos, APKs, archives and documents without passing through app server RAM or disk.</p></div><div class="glass feat"><h3>5 to 30 minutes</h3><p>Choose a precise lifetime, then let the triple-layer cleanup remove the file.</p></div><div class="glass feat"><h3>Memorable links</h3><p>Readable three-word slugs are easy to paste, remember and share.</p></div><div class="glass feat"><h3>Liquid Glass UI</h3><p>Pure black primary, white secondary, crisp borders and frosted depth.</p></div><div class="glass feat"><h3>Browser download</h3><p>Receivers do not need the app. Open the link and download directly.</p></div><div class="glass feat"><h3>No account needed</h3><p>No sign-up, no ads and no permanent file library.</p></div></div></section>
-<section id="how"><h2 class="sec-title">Three steps. Gone in minutes.</h2><div class="grid3"><div class="glass feat"><div class="step-num">STEP 01</div><h3>Select any file</h3><p>Choose a photo, video, document or archive up to 2 GB.</p></div><div class="glass feat"><div class="step-num">STEP 02</div><h3>Set a timer</h3><p>Pick a five to thirty minute window before automatic deletion.</p></div><div class="glass feat"><div class="step-num">STEP 03</div><h3>Share &amp; vanish</h3><p>Copy the link. When time expires, the drop disappears forever.</p></div></div></section><footer><span>© 2026 Ascent Official · Ascent Drop</span><a href="/">Back to Ascent App Store</a></footer></div>""".replace('__DL_BTN__', dl_btn)
-    css = """.hero{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:48px;align-items:center;padding:42px 0 84px}.hero h1{margin:18px 0 0;font-weight:800;font-size:clamp(48px,7.8vw,108px);line-height:.92;letter-spacing:-.045em}.hero h1 span{color:#9e9e9e}.sub{margin:24px 0 0;font-size:18px;line-height:1.6;color:#a8a8a8;max-width:500px}.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}.hero-art{position:relative;min-height:580px;display:grid;place-items:center;overflow:hidden;border-radius:34px;background:#050505}.hero-art>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.6}.hero-art-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.65))}.phone{position:relative;z-index:1;width:min(340px,86%);padding:20px;border-radius:42px}.phone-top{width:96px;height:24px;border-radius:999px;background:#000;border:1px solid rgba(255,255,255,.15);margin:0 auto 20px}.phone .max{float:right;color:#a3a3a3;font-size:12px}.drop-zone{clear:both;margin-top:28px;border:1px dashed rgba(255,255,255,.32);border-radius:22px;padding:28px 18px;text-align:center;background:rgba(255,255,255,.04)}.ring{width:64px;height:64px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);font-size:30px}.drop-zone small{display:block;color:#999;margin-top:6px}.phone label{display:block;font-size:12px;color:#9a9a9a;margin-top:18px;letter-spacing:.08em;text-transform:uppercase}.chips{display:flex;justify-content:space-between;gap:6px;margin-top:10px}.chip,.chips i{flex:1;padding:9px 0;text-align:center;border-radius:12px;font-size:12px;font-weight:700;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#bbb;font-style:normal}.chips .on{background:#fff;color:#000;border-color:#fff}.mock-link{margin-top:16px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);font-size:11px;color:#d4d4d4;display:flex;justify-content:space-between;align-items:center}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;padding:10px 0 100px}.stat-card{padding:26px}.stat-card b{display:block;font-size:clamp(34px,4.5vw,52px);font-weight:800;letter-spacing:-.04em}.stat-card span{display:block;margin-top:6px;color:#9e9e9e;font-size:15px}.visual-grid{display:grid;gap:100px;padding-bottom:110px}.visual-card{display:grid;grid-template-columns:minmax(260px,42%) 1fr;gap:clamp(28px,7vw,100px);align-items:center}.visual-card.reverse{grid-template-columns:1fr minmax(260px,42%)}.visual-card.reverse img{grid-column:2;grid-row:1}.visual-card.reverse div{grid-column:1;grid-row:1}.visual-card img,.wide img{width:100%;display:block;object-fit:cover;border-radius:28px;border:1px solid rgba(255,255,255,.14)}.visual-card img{aspect-ratio:4/5}.visual-card small,.wide small{color:#aaa;letter-spacing:.16em;font-size:11px}.visual-card h2,.wide h2{font-size:clamp(32px,5vw,64px);line-height:1;letter-spacing:-.04em;margin:18px 0}.visual-card p,.wide p{font-size:17px;line-height:1.65;color:#a3a3a3;max-width:500px}.wide{padding-bottom:130px}.wide{position:relative}.wide img{aspect-ratio:21/9}.wide div{margin-top:26px}.sec-title{font-size:clamp(34px,5vw,64px);font-weight:800;letter-spacing:-.035em;margin:0 0 36px;line-height:1}.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:20px;margin-bottom:100px}.feat{padding:28px}.feat h3{margin:0 0 10px;font-size:21px;font-weight:700;letter-spacing:-.02em}.feat p{margin:0;color:#a3a3a3;font-size:15px;line-height:1.6}.step-num{font-size:12px;font-weight:700;letter-spacing:.2em;color:#8a8a8a;margin-bottom:10px}footer{border-top:1px solid rgba(255,255,255,.12);padding:32px 0;color:#8e8e8e;font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}@media(max-width:680px){.hero-art{min-height:500px}.visual-card,.visual-card.reverse{grid-template-columns:1fr}.visual-card.reverse img,.visual-card.reverse div{grid-column:auto;grid-row:auto}.visual-card.reverse img{order:0}.visual-card.reverse div{order:1}}"""
+<section id="how"><h2 class="sec-title">Three steps. Gone in minutes.</h2><div class="grid3"><div class="glass feat"><div class="step-num">STEP 01</div><h3>Select any file</h3><p>Choose a photo, video, document or archive up to 2 GB.</p></div><div class="glass feat"><div class="step-num">STEP 02</div><h3>Set a timer</h3><p>Pick a five to thirty minute window before automatic deletion.</p></div><div class="glass feat"><div class="step-num">STEP 03</div><h3>Share &amp; vanish</h3><p>Copy the link. When time expires, the drop disappears forever.</p></div></div></section><footer><span>© 2026 Ascent Official · Ascent Drop</span><a href="/">Back to Ascent App Store</a></footer></div>""".replace('__DL_BTN__', dl_btn).replace('__APK_URL__', apk_url).replace('__NAV_DL__', nav_dl).replace('__META_LINE__', meta_line)
+    css = """.hero{position:relative;padding:120px 0 112px;min-height:560px;display:flex;align-items:center}.hero-copy{max-width:820px}.hero h1{margin:24px 0 0;font-weight:800;font-size:clamp(64px,10.5vw,164px);line-height:.88;letter-spacing:-.055em}.hero h1 span{color:#9e9e9e}.sub{margin:34px 0 0;font-size:19px;line-height:1.6;color:#a8a8a8;max-width:560px}.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}.download-meta{margin:16px 0 0;color:#8e8e8e;font-size:14px}.nav-download{display:inline-flex;align-items:center;min-height:42px;padding:0 22px;border-radius:999px;background:#fff;color:#000;font-weight:700}.nav-download:hover{opacity:.9}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;padding:10px 0 100px}.stat-card{padding:26px}.stat-card b{display:block;font-size:clamp(34px,4.5vw,52px);font-weight:800;letter-spacing:-.04em}.stat-card span{display:block;margin-top:6px;color:#9e9e9e;font-size:15px}.visual-grid{display:grid;gap:100px;padding-bottom:110px}.visual-card{display:grid;grid-template-columns:minmax(260px,42%) 1fr;gap:clamp(28px,7vw,100px);align-items:center}.visual-card.reverse{grid-template-columns:1fr minmax(260px,42%)}.visual-card.reverse img{grid-column:2;grid-row:1}.visual-card.reverse div{grid-column:1;grid-row:1}.visual-card img,.wide img{width:100%;display:block;object-fit:cover;border-radius:28px;border:1px solid rgba(255,255,255,.14)}.visual-card img{aspect-ratio:4/5}.visual-card small,.wide small{color:#aaa;letter-spacing:.16em;font-size:11px}.visual-card h2,.wide h2{font-size:clamp(32px,5vw,64px);line-height:1;letter-spacing:-.04em;margin:18px 0}.visual-card p,.wide p{font-size:17px;line-height:1.65;color:#a3a3a3;max-width:500px}.wide{padding-bottom:130px}.wide{position:relative}.wide img{aspect-ratio:21/9}.wide div{margin-top:26px}.sec-title{font-size:clamp(34px,5vw,64px);font-weight:800;letter-spacing:-.035em;margin:0 0 36px;line-height:1}.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:20px;margin-bottom:100px}.feat{padding:28px}.feat h3{margin:0 0 10px;font-size:21px;font-weight:700;letter-spacing:-.02em}.feat p{margin:0;color:#a3a3a3;font-size:15px;line-height:1.6}.step-num{font-size:12px;font-weight:700;letter-spacing:.2em;color:#8a8a8a;margin-bottom:10px}footer{border-top:1px solid rgba(255,255,255,.12);padding:32px 0;color:#8e8e8e;font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}@media(max-width:680px){.hero-art{min-height:500px}.visual-card,.visual-card.reverse{grid-template-columns:1fr}.visual-card.reverse img,.visual-card.reverse div{grid-column:auto;grid-row:auto}.visual-card.reverse img{order:0}.visual-card.reverse div{order:1}}"""
     return HTMLResponse(page_shell('Ascent Drop', body, css))
 
 
