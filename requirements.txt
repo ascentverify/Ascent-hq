@@ -4,3 +4,4 @@ requests
 ytmusicapi
 yt-dlp
 cryptography
+boto3

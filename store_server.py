@@ -2606,6 +2606,11 @@ async def save_global_song_cache(req: Request):
     return JSONResponse({"ok": True, "video_id": vid})
 
 
+from ascent_drop import router as ascent_drop_router, start_drop_cleanup_worker
+app.include_router(ascent_drop_router)
+start_drop_cleanup_worker()
+
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8000))
     uvicorn.run(app, host="0.0.0.0", port=port)
