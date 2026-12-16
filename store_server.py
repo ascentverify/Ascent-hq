@@ -519,9 +519,9 @@ async def get_music_logo_png():
     return JSONResponse({"error": "Not found"}, status_code=404)
 
 
-@app.get("/google320a7fe85ca93748.html")
+@app.get("/google_h2D5tCSxrhX6olJPkE1aakKLH3KaHo6oWFWuf4LIto.html")
 async def google_site_verif():
-    return Response(content="google-site-verification: google320a7fe85ca93748.html", media_type="text/html; charset=utf-8")
+    return Response(content="google-site-verification: google_h2D5tCSxrhX6olJPkE1aakKLH3KaHo6oWFWuf4LIto.html", media_type="text/html; charset=utf-8")
 
 
 @app.get("/favicon.ico", response_class=FileResponse)
