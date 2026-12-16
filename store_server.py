@@ -223,6 +223,71 @@ async def store_home():
     return JSONResponse({"error": "store page not found"}, status_code=404)
 
 
+_PAGE_SEO = {
+    "ascent-music": (
+        "Ascent Music APK \u2014 Ad-Free Music Player | Ascent HQ",
+        "Download Ascent Music for Android from Ascent HQ (Ascent Headquarter): ad-free music streaming, one-tap switch to the official video and live synced lyrics.",
+    ),
+    "movie-box": (
+        "Movie Box APK Download \u2014 Official App | Ascent HQ",
+        "Download Movie Box for Android from Ascent HQ (Ascent Headquarter). Free HD movies, series and TV in one app \u2014 official, safe and verified APK.",
+    ),
+}
+_SITE_BASE = "https://ascent-hq.onrender.com"
+
+
+def _store_page(slug):
+    """Serve store.html for /<slug> with page-specific title/description/canonical,
+    so crawlers see unique metadata without running JavaScript."""
+    import html as _html, re as _re, json as _json
+    path = os.path.join(BASE_DIR, "store.html")
+    if not os.path.exists(path):
+        path = os.path.join(BASE_DIR, "index.html")
+    if not os.path.exists(path):
+        return JSONResponse({"error": "store page not found"}, status_code=404)
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            doc = f.read()
+        title, desc = _PAGE_SEO[slug]
+        url = f"{_SITE_BASE}/{slug}"
+        et, ed = _html.escape(title, quote=True), _html.escape(desc, quote=True)
+        def _sub(pattern, repl):
+            nonlocal doc
+            doc = _re.sub(pattern, lambda m: repl, doc, count=1, flags=_re.S)
+        _sub(r"<title>.*?</title>", f"<title>{et}</title>")
+        _sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{ed}">')
+        _sub(r'<link rel="canonical" href="[^"]*">', f'<link rel="canonical" href="{url}">')
+        _sub(r'<meta property="og:url" content="[^"]*">', f'<meta property="og:url" content="{url}">')
+        _sub(r'<meta property="og:title" content="[^"]*">', f'<meta property="og:title" content="{et}">')
+        _sub(r'<meta property="og:description" content="[^"]*">', f'<meta property="og:description" content="{ed}">')
+        _sub(r'<meta name="twitter:title" content="[^"]*">', f'<meta name="twitter:title" content="{et}">')
+        _sub(r'<meta name="twitter:description" content="[^"]*">', f'<meta name="twitter:description" content="{ed}">')
+        # keep the WebPage node of the JSON-LD in sync with this page
+        m = _re.search(r'(<script type="application/ld\+json">)(.*?)(</script>)', doc, _re.S)
+        if m:
+            data = _json.loads(m.group(2))
+            for node in data.get("@graph", []):
+                if node.get("@type") == "WebPage":
+                    node["@id"] = url + "#webpage"
+                    node["url"] = url
+                    node["name"] = title
+            doc = doc[:m.start(2)] + "\n" + _json.dumps(data, indent=2, ensure_ascii=False) + "\n" + doc[m.end(2):]
+        return Response(content=doc, media_type="text/html; charset=utf-8", headers={"Cache-Control": "no-cache"})
+    except Exception as e:
+        print("store page render warning:", e)
+        return FileResponse(path, media_type="text/html", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/ascent-music")
+async def store_page_ascent_music():
+    return _store_page("ascent-music")
+
+
+@app.get("/movie-box")
+async def store_page_movie_box():
+    return _store_page("movie-box")
+
+
 @app.get("/version.json")
 async def get_version():
     vpath = os.path.join(BASE_DIR, "version.json")
@@ -474,7 +539,7 @@ async def robots_txt():
         "User-agent: *\n"
         "Allow: /\n"
         "Disallow: /api/music/\n"
-        "Sitemap: https://ascent-music.onrender.com/sitemap.xml\n"
+        "Sitemap: https://ascent-hq.onrender.com/sitemap.xml\n"
     )
     return Response(content=txt, media_type="text/plain; charset=utf-8")
 
@@ -484,22 +549,22 @@ async def sitemap_xml():
     xml = """<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://ascent-music.onrender.com/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <loc>https://ascent-hq.onrender.com/</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://ascent-music.onrender.com/#ascent-music</loc>
-    <lastmod>2026-12-06</lastmod>
+    <loc>https://ascent-hq.onrender.com/ascent-music</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://ascent-music.onrender.com/#movie-box</loc>
-    <lastmod>2026-12-06</lastmod>
+    <loc>https://ascent-hq.onrender.com/movie-box</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.9</priority>
   </url>
 </urlset>"""
     return Response(content=xml, media_type="application/xml; charset=utf-8")
@@ -508,9 +573,9 @@ async def sitemap_xml():
 @app.get("/manifest.json")
 async def web_manifest():
     return JSONResponse({
-        "name": "Ascent App Store — Official Ascent Store & Ascent Apps Hub",
-        "short_name": "Ascent App Store",
-        "description": "Download Ascent Music v1.1.8 and Movie Box official Android APKs.",
+        "name": "Ascent HQ — Official Site | Ascent Headquarter",
+        "short_name": "Ascent HQ",
+        "description": "Ascent HQ (Ascent Headquarter) official site — download Ascent Music and Movie Box Android apps.",
         "start_url": "/",
         "display": "standalone",
         "background_color": "#000000",

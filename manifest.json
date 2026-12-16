@@ -1,7 +1,7 @@
 {
-  "name": "Ascent App Store \u2014 Official Ascent Store & Ascent Apps",
-  "short_name": "Ascent App Store",
-  "description": "Official Ascent App Store (Ascent Store / Ascent Official Store) to download Ascent apps including Ascent Music v1.1.8 and MovieBox.",
+  "name": "Ascent HQ — Official Site | Ascent Headquarter",
+  "short_name": "Ascent HQ",
+  "description": "Ascent HQ (Ascent Headquarter) official site — download Ascent Music and Movie Box Android apps.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#050507",
