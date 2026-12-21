@@ -632,7 +632,7 @@ function startDownload(appId){
  var box=$('dlp'),st=$('dlpStatus'),pc=$('dlpPct'),fl=$('dlpFill');
  box.classList.add('on');st.textContent='Downloading '+fname+'…';pc.textContent='0%';fl.style.width='0%';
  fetch(url).then(function(resp){
-  if(!resp.ok)throw new Error('File not found');
+  if(!resp.ok){return resp.text().then(function(body){var msg='Download failed (HTTP '+resp.status+')';try{var data=JSON.parse(body);if(data&&data.error)msg=data.error}catch(_){}var err=new Error(msg);err.serverResponse=true;throw err})}
   var total=parseInt(resp.headers.get('Content-Length')||'0',10);
   if(!resp.body||!resp.body.getReader)return resp.blob();
   var reader=resp.body.getReader(),received=0,chunks=[];
@@ -655,10 +655,11 @@ function startDownload(appId){
   setTimeout(function(){URL.revokeObjectURL(u)},15000);
   pc.textContent='100%';fl.style.width='100%';st.textContent='Saved '+fname+' to Downloads!';
   toast('Download complete: '+fname);endDownload();
- }).catch(function(){
+ }).catch(function(err){
+  if(err&&err.serverResponse){st.textContent='Download failed: '+(err.message||'The server could not retrieve this file.');pc.textContent='!';fl.style.width='0%';toast('Download failed. Check the link and file-sharing access.');endDownload();return}
   if(app.remoteSourceUrl&&app.remoteSourceUrl.indexOf('mega.nz')!==-1){window.open(app.remoteSourceUrl,'_blank')}
   else{$('dlFrame').src=url}
-  st.textContent='Download started in your browser…';pc.textContent='✓';fl.style.width='100%';endDownload();
+  st.textContent='Trying browser download…';pc.textContent='…';fl.style.width='0%';endDownload();
  });
 }
 document.addEventListener('click',function(e){
