@@ -5,13 +5,14 @@ import time
 import hashlib
 import urllib.request
 import http.cookiejar
+import requests
 import uvicorn
 from fastapi import FastAPI
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-app = FastAPI(title="Ascent App Store")
+app = FastAPI(title="Ascent HQ")
 
 app.add_middleware(
     CORSMiddleware,
@@ -52,6 +53,76 @@ def extract_drive_id(url: str) -> str:
     if m2:
         return m2.group(1)
     return ""
+
+
+def stream_google_drive_apk(file_id: str, safe_name: str):
+    """Stream a publicly shared Google Drive APK with confirmation-token support."""
+    session = requests.Session()
+    session.headers.update({
+        "User-Agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/126.0 Mobile Safari/537.36",
+        "Accept": "*/*",
+    })
+    endpoint = "https://drive.usercontent.google.com/download"
+    params = {"id": file_id, "export": "download", "confirm": "t"}
+    response = None
+    try:
+        response = session.get(endpoint, params=params, stream=True,
+                               allow_redirects=True, timeout=(15, 120))
+        if response.status_code >= 400:
+            raise RuntimeError(f"Google Drive returned HTTP {response.status_code}.")
+        if "text/html" in (response.headers.get("Content-Type") or "").lower():
+            page = response.content[:262144].decode("utf-8", errors="replace")
+            token = next((c.value for c in session.cookies
+                          if c.name.startswith("download_warning")), "")
+            if not token:
+                match = re.search(
+                    r'<input[^>]*name=["\']confirm["\'][^>]*value=["\']([^"\']+)',
+                    page, re.I)
+                if not match:
+                    match = re.search(
+                        r'<input[^>]*value=["\']([^"\']+)["\'][^>]*name=["\']confirm["\']',
+                        page, re.I)
+                token = match.group(1) if match else ""
+            uuid_match = re.search(
+                r'<input[^>]*name=["\']uuid["\'][^>]*value=["\']([^"\']+)',
+                page, re.I)
+            response.close()
+            if not token:
+                raise RuntimeError(
+                    "Google Drive returned a preview/access page instead of the APK. "
+                    "Check link sharing and whether downloads are allowed.")
+            params["confirm"] = token
+            if uuid_match:
+                params["uuid"] = uuid_match.group(1)
+            response = session.get(endpoint, params=params, stream=True,
+                                   allow_redirects=True, timeout=(15, 120))
+        if response.status_code >= 400:
+            raise RuntimeError(f"Google Drive returned HTTP {response.status_code}.")
+        if "text/html" in (response.headers.get("Content-Type") or "").lower():
+            raise RuntimeError("Google Drive returned HTML instead of the APK.")
+        headers = {
+            "Content-Disposition": f'attachment; filename="{safe_name}"',
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+        }
+        length = response.headers.get("Content-Length")
+        if length and length.isdigit():
+            headers["Content-Length"] = length
+        def iter_chunks():
+            try:
+                for chunk in response.iter_content(chunk_size=256 * 1024):
+                    if chunk:
+                        yield chunk
+            finally:
+                response.close()
+                session.close()
+        return StreamingResponse(iter_chunks(),
+            media_type="application/vnd.android.package-archive", headers=headers)
+    except Exception:
+        if response is not None:
+            response.close()
+        session.close()
+        raise
 
 
 def extract_mega_file_and_key(url: str) -> tuple[str, str]:
@@ -356,6 +427,15 @@ async def download_apk(filename: str):
     except Exception:
         pass
 
+    if "drive.google.com" in remote_url.lower():
+        drive_id = extract_drive_id(remote_url)
+        if drive_id:
+            try:
+                return stream_google_drive_apk(drive_id, safe_name)
+            except Exception as e:
+                print(f"Google Drive APK stream failed for {safe_name}: {e}")
+                return JSONResponse(status_code=502, content={"error": str(e)})
+
     if remote_url.startswith("http://") or remote_url.startswith("https://"):
         mega_h, mega_k = extract_mega_file_and_key(remote_url)
         if mega_h:
@@ -499,7 +579,7 @@ def get_cloud_ytm():
 
 @app.get("/ping")
 async def ping_alive():
-    return JSONResponse({"ok": True, "service": "Ascent Store & Cloud Music API", "ts": int(time.time())})
+    return JSONResponse({"ok": True, "service": "Ascent HQ Store & Cloud Music API", "ts": int(time.time())})
 
 
 @app.get("/logo.png", response_class=FileResponse)
