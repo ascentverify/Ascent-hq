@@ -8,7 +8,7 @@ import http.cookiejar
 import requests
 import uvicorn
 from fastapi import FastAPI
-from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -416,18 +416,6 @@ async def get_version():
         data["apps"] = enriched_apps
 
     return JSONResponse(content=data)
-
-
-@app.get("/manus-routes.json")
-async def manus_routes():
-    return JSONResponse({
-        "routes": [
-            {"path": "/", "title": "Ascent HQ"},
-            {"path": "/ascent-music", "title": "Ascent Music"},
-            {"path": "/movie-box", "title": "Movie Box"},
-            {"path": "/ascent-drop", "title": "Ascent Drop"},
-        ]
-    })
 
 
 @app.get("/download/{filename}")
