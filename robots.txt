@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /api/music/
+Sitemap: https://ascent-hq.onrender.com/sitemap.xml

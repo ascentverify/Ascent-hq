@@ -1,0 +1,7 @@
+
+__pycache__/
+*.py[cod]
+*.db
+
+# Ascent HQ frontend (Vite + React)
+frontend/node_modules/

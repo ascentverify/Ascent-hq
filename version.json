@@ -1,0 +1,124 @@
+{
+  "versionCode": 11,
+  "versionName": "1.1.8",
+  "storeUrl": "",
+  "apkUrl": "https://drive.google.com/file/d/1lGe6bzrN5ZQfrk0E6P0uoBgEBlVw9tyG/view?usp=drivesdk",
+  "apkFilename": "Ascent-music-v1.1.8.apk",
+  "updatedOn": "Dec 2026",
+  "changelog": "• Ascent Account Cloud Auth (Sign Up, Log In, 6-Digit Gmail OTP & Real 1-Tap Google OAuth)\n• Dedicated Ascent Account Profile Manager with Cloudinary Avatar Upload, Change Gmail & Reset Password\n• Global Cloud Song Cache & Background Official Video Prefetch for a smoother Lyrics & Video Switch\n• Faster Native Stream Resolver, Fullscreen Video Dock & 10s Blur Seek",
+  "apps": [
+    {
+      "id": "ascent-music",
+      "name": "Ascent Music",
+      "developer": "Ascent Official · Music & Audio",
+      "tags": [
+        "Smooth Glass Look",
+        "100% Ad-Free",
+        "Free Download"
+      ],
+      "rating": "4.9 ★",
+      "versionCode": 11,
+      "versionName": "1.1.8",
+      "apkUrl": "https://drive.google.com/file/d/13b__SxOVVlPaYtP73IKH49HmMI9LBC5k/view?usp=drivesdk",
+      "apkFilename": "Ascent-music-v1.1.8.apk",
+      "updatedOn": "Dec 2026",
+      "changelog": "• Ascent Account Cloud Auth (Sign Up, Log In, 6-Digit Gmail OTP & Real 1-Tap Google OAuth)\n• Dedicated Ascent Account Profile Manager with Cloudinary Avatar Upload, Change Gmail & Reset Password\n• Global Cloud Song Cache & Background Official Video Prefetch for a smoother Lyrics & Video Switch\n• Faster Native Stream Resolver, Fullscreen Video Dock & 10s Blur Seek",
+      "worksOn": "All Android Phones (7.0+)",
+      "dataPrivacy": "Saved Safely on Phone",
+      "features": [
+        {
+          "title": "NextPlayer HW+",
+          "desc": "Watch 4K/2K videos with PiP & gesture controls"
+        },
+        {
+          "title": "Audio / Video Switch",
+          "desc": "Switch between song & official video in 1 tap"
+        },
+        {
+          "title": "Live Lyrics",
+          "desc": "Sing along with glowing line-by-line lyrics"
+        },
+        {
+          "title": "Full Privacy",
+          "desc": "Your playlists & liked songs stay on your phone"
+        }
+      ]
+    },
+    {
+      "id": "movie-box",
+      "name": "Movie Box",
+      "developer": "Ascent Hub · Movies, Series & TV",
+      "tags": [
+        "HD & 4K Movies",
+        "Hindi & Dual Audio",
+        "100% Ad-Free"
+      ],
+      "rating": "4.9 ★",
+      "versionCode": 1,
+      "versionName": "4.0.04.1127.03",
+      "apkUrl": "https://share.deepstorage.dev/c2_164a6ec86c61a20936dda02aa76aeb63/Movie-box-v2.apk",
+      "apkFilename": "MovieBox.apk",
+      "updatedOn": "Dec 2026",
+      "changelog": "• Stream & download HD / 1080p / 4K Movies, Web Series & Anime for free\n• Multi-language audio (Hindi Dubbed, English, Dual Audio) & subtitles support\n• Fast built-in hardware video player with offline downloads & zero ads\n• Daily updated catalog with trending Hollywood, Bollywood & South Indian hits",
+      "worksOn": "All Android Phones & TV (7.0+)",
+      "dataPrivacy": "Zero Tracking · Safe Streaming",
+      "features": [
+        {
+          "title": "HD & 4K Streaming",
+          "desc": "Watch latest movies & web series in crystal-clear HD"
+        },
+        {
+          "title": "Multi-Language Audio",
+          "desc": "Hindi dubbed, English & regional audio with subtitles"
+        },
+        {
+          "title": "Fast Offline Downloads",
+          "desc": "Save full movies directly to your phone for offline play"
+        },
+        {
+          "title": "100% Ad-Free Experience",
+          "desc": "Clean cinema playback with zero pop-up interruptions"
+        }
+      ]
+    },
+    {
+      "id": "ascent-drop",
+      "name": "Ascent Drop",
+      "developer": "Ascent Official · Cloud File Sharing",
+      "icon": "/assets/ascent-drop-icon.png",
+      "tags": [
+        "Up to 2 GB",
+        "5–30 Min Auto-Delete",
+        "Liquid Glass UI"
+      ],
+      "rating": "4.9 ★",
+      "versionCode": 1,
+      "versionName": "1.0.0",
+      "apkUrl": "https://drive.google.com/file/d/1u-Gc83OxGZukpB7Z8K69hckDMbz93W3n/view?usp=drivesdk",
+      "apkFilename": "Ascent-Drop-v1.0.apk",
+      "updatedOn": "Dec 2026",
+      "changelog": "• Universal file sharing up to 2 GB per file with direct high-speed cloud transfer\n• Custom 5 to 30 minute self-destruct timer with automatic cloud wipe on expiry\n• Instant Delete Kill-Switch to manually expire links and erase files anytime\n• Clean short links (/ascent-drop/random-words), QR code sharing & iPhone Liquid Glass UI",
+      "worksOn": "All Android Phones (7.0+)",
+      "dataPrivacy": "Zero Trace · Auto-Deleted on Expiry",
+      "features": [
+        {
+          "title": "2 GB Universal Transfers",
+          "desc": "Share any file type (videos, APKs, ZIPs, docs) up to 2 GB directly"
+        },
+        {
+          "title": "5–30 Min Auto-Destruct",
+          "desc": "Links & cloud files wipe themselves automatically when time runs out"
+        },
+        {
+          "title": "Instant Kill-Switch",
+          "desc": "Delete any active link and cloud file immediately with one confirmation"
+        },
+        {
+          "title": "iPhone Liquid Glass UI",
+          "desc": "Pure black & white glassmorphism with live countdowns and QR sharing"
+        }
+      ]
+    }
+  ],
+  "storeName": "Ascent App Store"
+}
