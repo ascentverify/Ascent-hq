@@ -27,6 +27,23 @@ _ASSETS_DIR = os.path.join(BASE_DIR, "assets")
 if os.path.isdir(_ASSETS_DIR):
     app.mount("/assets", StaticFiles(directory=_ASSETS_DIR), name="assets")
 
+# Vite + React build output (frontend/ -> dist/). Hashed JS/CSS live under /_app so they never
+# clash with /assets. If dist/ is missing the server falls back to the original store.html.
+_DIST_DIR = os.path.join(BASE_DIR, "dist")
+if os.path.isdir(os.path.join(_DIST_DIR, "_app")):
+    app.mount("/_app", StaticFiles(directory=os.path.join(_DIST_DIR, "_app")), name="app_bundle")
+
+
+def _site_html_path():
+    for _p in (
+        os.path.join(_DIST_DIR, "index.html"),
+        os.path.join(BASE_DIR, "store.html"),
+        os.path.join(BASE_DIR, "index.html"),
+    ):
+        if os.path.exists(_p):
+            return _p
+    return None
+
 REMOTE_META_CACHE = {}
 
 
@@ -287,10 +304,9 @@ def enrich_app_entry(item: dict) -> dict:
 @app.get("/", response_class=FileResponse)
 async def store_home():
     # serves store.html (new site); falls back to index.html so the page can never 500
-    for _name in ("store.html", "index.html"):
-        _p = os.path.join(BASE_DIR, _name)
-        if os.path.exists(_p):
-            return FileResponse(_p, media_type="text/html", headers={"Cache-Control": "no-cache"})
+    _p = _site_html_path()
+    if _p:
+        return FileResponse(_p, media_type="text/html", headers={"Cache-Control": "no-cache"})
     return JSONResponse({"error": "store page not found"}, status_code=404)
 
 
@@ -303,6 +319,10 @@ _PAGE_SEO = {
         "Movie Box APK Download \u2014 Official App | Ascent HQ",
         "Download Movie Box for Android from Ascent HQ (Ascent Headquarter). Free HD movies, series and TV in one app \u2014 official, safe and verified APK.",
     ),
+    "ascent-drop": (
+        "Ascent Drop APK \u2014 Share Files up to 2 GB | Ascent HQ",
+        "Download Ascent Drop for Android from Ascent HQ (Ascent Headquarter). Send files up to 2 GB with a short link that self-destructs in 5 to 30 minutes.",
+    ),
 }
 _SITE_BASE = "https://ascent-hq.onrender.com"
 
@@ -311,10 +331,8 @@ def _store_page(slug):
     """Serve store.html for /<slug> with page-specific title/description/canonical,
     so crawlers see unique metadata without running JavaScript."""
     import html as _html, re as _re, json as _json
-    path = os.path.join(BASE_DIR, "store.html")
-    if not os.path.exists(path):
-        path = os.path.join(BASE_DIR, "index.html")
-    if not os.path.exists(path):
+    path = _site_html_path()
+    if not path:
         return JSONResponse({"error": "store page not found"}, status_code=404)
     try:
         with open(path, "r", encoding="utf-8") as f:
@@ -357,6 +375,16 @@ async def store_page_ascent_music():
 @app.get("/movie-box")
 async def store_page_movie_box():
     return _store_page("movie-box")
+
+
+@app.get("/ascent-drop")
+async def store_page_ascent_drop():
+    # New React page when the Vite build exists; otherwise the original server-rendered showcase.
+    # (/ascent-drop/{slug} receiver pages and /api/drop/* stay in ascent_drop.py, untouched.)
+    if os.path.exists(os.path.join(_DIST_DIR, "index.html")):
+        return _store_page("ascent-drop")
+    from ascent_drop import ascent_drop_showcase
+    return await ascent_drop_showcase()
 
 
 @app.get("/version.json")
