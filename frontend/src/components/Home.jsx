@@ -1,7 +1,7 @@
 import { COVERS } from '../lib/data.js';
 import { useStore } from '../lib/store.jsx';
 import { BlurFade, DlButton, Glass, Headline, LazyVideo, Marquee, SectionHead, ShareButton } from './ui.jsx';
-import { BrandLogo, Cta, Details, FEATURE_STRIP, FeatureList, Hero, HeroCopy, Install, LinkRows, Giant, Nav, NowCard, OtherApps, Showcase, Stat, Updates } from './Sections.jsx';
+import { BrandLogo, Cta, Details, FEATURE_STRIP, FeatureList, Hero, HeroCopy, Install, LinkRows, Nav, NowCard, OtherApps, Showcase, Stat, Updates } from './Sections.jsx';
 
 const FAQ = [
   ['Will updating delete my playlists or saved data?', 'No! All your playlists, liked songs, downloads, and settings are saved safely on your phone and stay untouched when you install a new update.'],
@@ -92,8 +92,6 @@ export default function Home() {
           <p className="lead">Ascent Music runs on every Android phone from version 7.0 up. Sign in with a Gmail OTP or Google, and your playlists, liked songs and settings stay right on your device.</p>
           <div className="acts"><DlButton app="ascent-music" fmt="short" /><a className="btn btn-glass" href="#install">How to install</a></div>
         </Showcase>
-
-        <Giant text="ASCENT MUSIC" />
 
         <section id="features" className="section wrap">
           <SectionHead eyebrow="03 — Features">Everything<br />inside Ascent</SectionHead>

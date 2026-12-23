@@ -30,8 +30,11 @@ export default function Fx({ page }) {
         gsap.utils.toArray('.hero-body').forEach((el) => {
           gsap.to(el, { y: -130, opacity: 0.15, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top top', end: 'bottom top', scrub: true } });
         });
-        gsap.utils.toArray('.giant span').forEach((el) => {
-          gsap.fromTo(el, { xPercent: 4 }, { xPercent: -28, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: 0.5 } });
+        /* cards swing up out of depth, once */
+        gsap.utils.toArray(TILT).forEach((el) => {
+          el.style.transition = 'none';
+          gsap.from(el, { rotateX: -38, y: 46, transformPerspective: 900, transformOrigin: '50% 100%', duration: 1, ease: 'power3.out', clearProps: 'transform,transformOrigin',
+            onComplete: () => { el.style.transition = ''; }, scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
         });
       });
     }).catch(() => {});

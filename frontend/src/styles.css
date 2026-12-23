@@ -250,10 +250,6 @@ details.faq[open] .faq-a{animation:rise .4s var(--ease)}
 .dlp{bottom:auto;top:calc(20px*var(--z,1))}
 .footer{padding-bottom:92px}
 
-/* giant outline word that slides with scroll */
-.giant{overflow:hidden;white-space:nowrap;padding:72px 0 0;pointer-events:none}
-.giant span{display:inline-block;font-weight:800;font-size:clamp(90px,17vw,230px);line-height:1;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.3)}
-
 /* editorial section heads */
 .sec-head{justify-content:center;text-align:center;position:relative}
 .sec-head .eyebrow{justify-content:center}
@@ -276,3 +272,14 @@ details.faq[open] .faq-a{animation:rise .4s var(--ease)}
 .hero video,.hero .hero-bg,.hero>img{filter:grayscale(1) contrast(1.1)!important}
 /* some browsers skip filters on playing video: desaturate from the layer above as well */
 .hero-veil{-webkit-backdrop-filter:grayscale(1);backdrop-filter:grayscale(1)}
+
+/* drag-to-rotate zone, centred on the sculpture */
+.grab{position:absolute;z-index:4;left:50%;top:28.3%;width:440px;max-width:90%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.grab.dragging{cursor:grabbing}
+.grab-hint{position:absolute;left:50%;top:-44px;transform:translateX(-50%);white-space:nowrap;font-size:13px;letter-spacing:.08em;padding:8px 16px;border-radius:999px;border:1px solid var(--line2);background:rgba(0,0,0,.6);pointer-events:none;transition:opacity .3s}
+.grab.dragging .grab-hint{opacity:0}
+.hero{min-height:1150px}
+.hero-body{padding-top:530px}
+/* card text stays above the decorative orb */
+.feat h3,.feat p,.feat-n{position:relative;z-index:1}
+@media (max-width:760px){.hero{min-height:960px}.grab{width:300px;top:26%}}

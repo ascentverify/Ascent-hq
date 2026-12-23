@@ -224,8 +224,6 @@ export function AppCard({ a }) {
   );
 }
 
-export const Giant = ({ text }) => (<div className="giant" aria-hidden="true"><span>{(text + ' ').repeat(3)}</span></div>);
-
 export function OtherApps({ id }) {
   const { apps, getApp } = useStore();
   const list = apps.filter((x) => x.id !== 'ascent-music').concat(getApp('ascent-music'));
