@@ -1,0 +1,16 @@
+html.lux{--bg:#142e27;--fg:#f5fff7;--mut:#cce3de;--dim:#a4c3b2;--line:#a4c3b233;--line2:#a4c3b266;--img-filter:saturate(.8)}
+html.lux body{background:radial-gradient(900px 700px at 85% 5%,#769a8b,transparent 65%),radial-gradient(800px 800px at 0 55%,#315b4e,transparent 70%),#142e27;background-attachment:fixed}
+html.lux .hero-veil,html.lux .cta-veil{background:linear-gradient(0deg,#142e27,transparent 70%);backdrop-filter:none;-webkit-backdrop-filter:none}
+html.lux .hero-bg,html.lux .hero>img{filter:saturate(.8)!important}
+html.lux .btn-primary{background:linear-gradient(120deg,#f5fff7,#a4c3b2);color:#142e27;box-shadow:0 14px 40px -12px #a4c3b2}
+html.lux :is(.glass,.feat,.step,.stat,.dl-card,.appc,.faq-box,.updates){background:linear-gradient(145deg,#eaf4f42b,#a4c3b20d);border:1px solid #cce3de55;border-radius:28px;backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 #f5fff755,0 30px 60px -30px #000}
+html.lux :is(.h2,.display-sm){background:linear-gradient(100deg,#f5fff7 30%,#a4c3b2 50%,#f5fff7 70%) 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:lux-shine 6s linear infinite}
+@keyframes lux-shine{to{background-position:-250% 0}}
+html.lux .tilt{transition:transform .25s}
+#lux-fx{position:fixed;inset:0;pointer-events:none;z-index:50;display:none}html.lux #lux-fx{display:block}
+@media(prefers-reduced-motion:reduce){html.lux *{animation:none!important}#lux-fx{display:none!important}}
+html.lux :is(.scene3d,.grab){display:none!important}
+.lux-icon{position:absolute;left:50%;top:70px;width:230px;height:230px;margin-left:-115px;perspective:900px;z-index:3;touch-action:pan-y;cursor:grab;display:none}
+html.lux .lux-icon{display:block}
+.lux-icon div{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.lux-icon img{position:absolute;inset:0;width:100%;height:100%;border-radius:52px;box-shadow:0 0 0 2px #a4c3b2}

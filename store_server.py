@@ -311,6 +311,10 @@ async def store_home():
 
 
 _PAGE_SEO = {
+    "home": (
+        "Ascent HQ — A Connected Digital Ecosystem",
+        "Discover Ascent HQ: an independent digital ecosystem of thoughtful products, useful tools and carefully crafted experiences.",
+    ),
     "ascent-music": (
         "Ascent Music APK \u2014 Ad-Free Music Player | Ascent HQ",
         "Download Ascent Music for Android from Ascent HQ (Ascent Headquarter): ad-free music streaming, one-tap switch to the official video and live synced lyrics.",
@@ -365,6 +369,14 @@ def _store_page(slug):
     except Exception as e:
         print("store page render warning:", e)
         return FileResponse(path, media_type="text/html", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/home")
+async def store_page_hq_home():
+    hq_path = os.path.join(BASE_DIR, "hq_home.html")
+    if os.path.exists(hq_path):
+        return FileResponse(hq_path, media_type="text/html", headers={"Cache-Control": "no-cache"})
+    return _store_page("home")
 
 
 @app.get("/ascent-music")

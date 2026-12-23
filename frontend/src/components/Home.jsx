@@ -10,7 +10,7 @@ const FAQ = [
 ];
 
 const NAV = [
-  { href: '#about', label: 'About' }, { href: '#features', label: 'Features' }, { href: '#video', label: 'Video' },
+  { href: '/home', label: 'Ascent HQ' }, { href: '#about', label: 'About' }, { href: '#features', label: 'Features' }, { href: '#video', label: 'Video' },
   { href: '#apps', label: 'Other Apps' }, { href: '#updates', label: "What's New" }, { href: '#install', label: 'Install' }
 ];
 
