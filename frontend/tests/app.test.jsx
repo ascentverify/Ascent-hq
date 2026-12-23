@@ -53,32 +53,15 @@ describe('home page', () => {
 });
 
 describe('downloads', () => {
-  it('streams the APK with progress and triggers a file save', async () => {
-    mount();
-    await waitFor(() => expect(document.getElementById('stVer').textContent).toBe('v9.9.9'));
-    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    fireEvent.click(dlButtons()[0]);
-    await waitFor(() => expect(apkFetch).toHaveBeenCalledWith('/download/Ascent-music-v9.9.9.apk'));
-    await waitFor(() => expect(document.querySelector('.dlp-top').textContent).toContain('Saved Ascent-music-v9.9.9.apk to Downloads!'));
-    expect(document.querySelector('.dlp-fill').style.width).toBe('100%');
-    expect(click).toHaveBeenCalled();
-    expect(screen.getByText('Download complete: Ascent-music-v9.9.9.apk')).toBeTruthy();
-  });
-
-  it('shows the server error message when the file cannot be fetched', async () => {
-    apkFetch.mockImplementation(() => Promise.resolve(apkResponse(false, 502, { error: 'Drive quota exceeded' })));
-    mount();
-    fireEvent.click(dlButtons()[0]);
-    await waitFor(() => expect(document.querySelector('.dlp-top').textContent).toContain('Download failed: Drive quota exceeded'));
-  });
-
-  it('falls back to the browser downloader on network errors', async () => {
-    apkFetch.mockImplementation(() => Promise.reject(new TypeError('network')));
+  it('hands the same-origin file to the browser download manager', async () => {
+    const hrefs = [];
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () { hrefs.push([this.getAttribute('href'), this.download]); });
     mount();
     await waitFor(() => expect(document.getElementById('stVer').textContent).toBe('v9.9.9'));
     fireEvent.click(dlButtons()[0]);
-    await waitFor(() => expect(document.getElementById('dlFrame').getAttribute('src')).toBe('/download/Ascent-music-v9.9.9.apk'));
-    expect(document.querySelector('.dlp-top').textContent).toContain('Trying browser download');
+    expect(hrefs).toContainEqual(['/download/Ascent-music-v9.9.9.apk', 'Ascent-music-v9.9.9.apk']);
+    expect(document.querySelector('.dlp-top').textContent).toContain('Download started');
+    click.mockRestore();
   });
 
   it('tells the user when an app file is not uploaded yet', async () => {

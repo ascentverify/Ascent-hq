@@ -33,7 +33,7 @@ export default function Fx({ page }) {
         /* cards swing up out of depth, once */
         gsap.utils.toArray(TILT).forEach((el) => {
           el.style.transition = 'none';
-          gsap.from(el, { rotateX: -38, y: 46, transformPerspective: 900, transformOrigin: '50% 100%', duration: 1, ease: 'power3.out', clearProps: 'transform,transformOrigin',
+          gsap.from(el, { rotateX: 32, y: 46, transformPerspective: 900, transformOrigin: '50% 100%', duration: 1, ease: 'power3.out', clearProps: 'transform,transformOrigin',
             onComplete: () => { el.style.transition = ''; }, scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
         });
       });

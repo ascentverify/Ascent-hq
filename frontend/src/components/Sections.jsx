@@ -97,7 +97,7 @@ export const FEATURE_STRIP = ['Ad-free listening', 'Official video in one tap', 
 /* ---------- stats ---------- */
 export function Stat({ value, label, id, accent }) {
   const n = String(value).length;
-  const size = n > 9 ? 'clamp(28px,3.2vw,46px)' : n > 6 ? 'clamp(34px,4vw,58px)' : undefined;
+  const size = n > 12 ? 'clamp(17px,1.9vw,26px)' : n > 9 ? 'clamp(28px,3.2vw,46px)' : n > 6 ? 'clamp(34px,4vw,58px)' : undefined;
   return (
     <BlurFade>
       <Glass className="stat">
