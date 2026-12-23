@@ -71,21 +71,59 @@ export function StoreProvider({ children }) {
     const app = pick(appsRef.current, appId);
     if (downloading.current) return;
     if (app.apkAvailable === false) { toast('App file is being uploaded, please try again shortly'); return; }
+    const url = app.apkUrl || '/download/' + app.apkFilename;
     const fname = app.apkFilename || app.id + '.apk';
-    /* Always the same-origin route: the server streams the file (Drive, MEGA, share links) as an attachment. */
-    const url = '/download/' + encodeURIComponent(fname);
     downloading.current = true;
     clearTimeout(hideT.current);
+    setDl({ on: true, status: 'Downloading ' + fname + '…', pct: '0%', fill: 0 });
 
-    /* Hand the file straight to the browser's download manager, inside the tap itself. Buffering the APK in
-       page memory first is unreliable on Android Chrome and leaves nothing in the download history. */
-    const a = document.createElement('a');
-    a.href = url; a.download = fname; a.style.display = 'none';
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-
-    setDl({ on: true, status: 'Download started. Check your Chrome notifications.', pct: '', fill: 100 });
-    toast(fname + ' is downloading');
-    endDownload();
+    fetch(url).then((resp) => {
+      if (!resp.ok) {
+        return resp.text().then((body) => {
+          let msg = 'Download failed (HTTP ' + resp.status + ')';
+          try { const data = JSON.parse(body); if (data && data.error) msg = data.error; } catch (_) { /* not json */ }
+          const err = new Error(msg); err.serverResponse = true; throw err;
+        });
+      }
+      const total = parseInt(resp.headers.get('Content-Length') || '0', 10);
+      if (!resp.body || !resp.body.getReader) return resp.blob();
+      const reader = resp.body.getReader();
+      let received = 0;
+      const chunks = [];
+      const pump = () => reader.read().then((r) => {
+        if (r.done) return new Blob(chunks, { type: 'application/vnd.android.package-archive' });
+        chunks.push(r.value);
+        received += r.value.byteLength;
+        if (total > 0) {
+          const p = Math.min(100, Math.round((received / total) * 100));
+          setDl((s) => ({ ...s, pct: p + '%', fill: p, status: 'Downloading (' + (received / 1048576).toFixed(1) + ' / ' + (total / 1048576).toFixed(1) + ' MB)' }));
+        } else {
+          setDl((s) => ({ ...s, status: 'Downloading (' + (received / 1048576).toFixed(1) + ' MB)…' }));
+        }
+        return pump();
+      });
+      return pump();
+    }).then((blob) => {
+      const u = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = u; a.download = fname; a.style.display = 'none';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(u), 15000);
+      setDl((s) => ({ ...s, pct: '100%', fill: 100, status: 'Saved ' + fname + ' to Downloads!' }));
+      toast('Download complete: ' + fname);
+      endDownload();
+    }).catch((err) => {
+      if (err && err.serverResponse) {
+        setDl((s) => ({ ...s, status: 'Download failed: ' + (err.message || 'The server could not retrieve this file.'), pct: '!', fill: 0 }));
+        toast('Download failed. Check the link and file-sharing access.');
+        endDownload();
+        return;
+      }
+      if (app.remoteSourceUrl && app.remoteSourceUrl.indexOf('mega.nz') !== -1) window.open(app.remoteSourceUrl, '_blank');
+      else if (frameRef.current) frameRef.current.src = url;
+      setDl((s) => ({ ...s, status: 'Trying browser download…', pct: '…', fill: 0 }));
+      endDownload();
+    });
   }, [toast, endDownload]);
 
   const value = useMemo(

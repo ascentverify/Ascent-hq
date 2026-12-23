@@ -25,7 +25,7 @@ export default function Scene3D() {
       const panel = new THREE.PlaneGeometry(1, 1);
       const panels = [[0, 6, 1, 10, 3, 3], [-7, 1, 2, 1.2, 9, 2.4], [7, -1, -1, 2.5, 8, 1.4], [2, -6, 3, 8, 1, 0.8], [-3, 2, -7, 6, 0.6, 2]];
       panels.forEach(([x, y, z, w, h, k]) => {
-        const p = new THREE.Mesh(panel, new THREE.MeshBasicMaterial({ color: new THREE.Color(0xf1d3c4).multiplyScalar(k), side: THREE.DoubleSide }));
+        const p = new THREE.Mesh(panel, new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k, k), side: THREE.DoubleSide }));
         p.position.set(x, y, z); p.scale.set(w, h, 1); p.lookAt(0, 0, 0); studio.add(p);
       });
       const pmrem = new THREE.PMREMGenerator(renderer);
@@ -33,7 +33,7 @@ export default function Scene3D() {
       scene.environment = env;
 
       const uTime = { value: 0 }, uAmp = { value: 1 };
-      const chrome = new THREE.MeshStandardMaterial({ color: 0xe8c4b4, metalness: 1, roughness: 0.1 });
+      const chrome = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.08 });
       chrome.onBeforeCompile = (sh) => {
         sh.uniforms.uTime = uTime;
         sh.uniforms.uAmp = uAmp;
@@ -83,7 +83,7 @@ export default function Scene3D() {
       }
       const dustGeo = new THREE.BufferGeometry();
       dustGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xe8d8ce, size: 0.028, transparent: true, opacity: 0.55, depthWrite: false }));
+      const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.028, transparent: true, opacity: 0.55, depthWrite: false }));
       scene.add(dust);
 
       const look = { x: 0, y: 0 }, scroll = { p: 0 };
