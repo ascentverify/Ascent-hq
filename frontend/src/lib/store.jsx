@@ -73,6 +73,13 @@ export function StoreProvider({ children }) {
     if (app.apkAvailable === false) { toast('App file is being uploaded, please try again shortly'); return; }
     const url = app.apkUrl || '/download/' + app.apkFilename;
     const fname = app.apkFilename || app.id + '.apk';
+    if (app.id.indexOf('ascent-') === 0) {
+      const a = document.createElement('a');
+      a.href = '/download/' + encodeURIComponent(fname); a.download = fname;
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('Download started: ' + fname);
+      return;
+    }
     downloading.current = true;
     clearTimeout(hideT.current);
     setDl({ on: true, status: 'Downloading ' + fname + '…', pct: '0%', fill: 0 });

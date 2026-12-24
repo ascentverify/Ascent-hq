@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 const TILT = '.glass.feat,.glass.stat,.glass.upd,.glass.step,.glass.link-row';
 
 export default function Fx({ page }) {
+  return null; // card tilt and scroll depth switched off
   useEffect(() => {
     if (!window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     let last = null;

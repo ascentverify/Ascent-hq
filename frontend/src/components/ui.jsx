@@ -23,8 +23,8 @@ export function BlurFade({ children, delay = 0, y = 18, className = '', as = 'di
   return (
     <Tag
       className={className}
-      initial={{ opacity: 0, y, filter: 'blur(8px)' }}
-      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+      initial={{ opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '0px 0px -8% 0px' }}
       transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
       {...rest}
@@ -44,8 +44,8 @@ export function Headline({ lines, className = '' }) {
           <m.span
             className={i === lines.length - 1 ? 'shine' : undefined}
             style={{ display: 'inline-block' }}
-            initial={reduce ? false : { opacity: 0, y: 36, filter: 'blur(14px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            initial={reduce ? false : { opacity: 0, y: 36 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.12 * i + 0.1, ease: [0.22, 1, 0.36, 1] }}
           >
             {l}
@@ -64,7 +64,7 @@ export function Glass({ children, className = '', beam = false, spotlight = true
     e.currentTarget.style.setProperty('--my', e.clientY - r.top + 'px');
   };
   return (
-    <Tag className={'glass ' + (spotlight ? 'spot ' : '') + (beam ? 'beam ' : '') + className} onMouseMove={spotlight ? onMove : undefined} {...rest}>
+    <Tag className={'glass ' + className} {...rest}>
       {children}
     </Tag>
   );

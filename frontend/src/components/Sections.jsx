@@ -46,7 +46,7 @@ export function Nav({ appId, brand, links }) {
 
 export const BrandLogo = ({ id, onClick, href }) => (
   <a href={href} id={id} className="brand" onClick={onClick}>
-    <img src="/favicon.png" alt="" width="36" height="36" decoding="async" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />
+    <img src={location.pathname.startsWith('/ascent-music') ? '/assets/ascent-music-icon-160.png' : location.pathname.startsWith('/ascent-drop') ? '/assets/ascent-drop-icon-160.png' : '/favicon.png'} alt="" width="36" height="36" decoding="async" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />
     <span>ASCENT</span>
   </a>
 );

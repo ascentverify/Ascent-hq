@@ -303,6 +303,9 @@ def enrich_app_entry(item: dict) -> dict:
 
 @app.get("/", response_class=FileResponse)
 async def store_home():
+    hq = os.path.join(BASE_DIR, "hq_home.html")
+    if os.path.exists(hq):
+        return FileResponse(hq, media_type="text/html", headers={"Cache-Control": "no-cache"})
     # serves store.html (new site); falls back to index.html so the page can never 500
     _p = _site_html_path()
     if _p:

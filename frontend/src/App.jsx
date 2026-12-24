@@ -64,6 +64,7 @@ export default function App() {
 
   useEffect(() => {
     const goPath = (p) => {
+      if (p === '/' || p === '/home') { location.href = '/'; return; }
       if (pagePath() === p && !location.hash) { jumpTop(); return; }
       try { history.pushState(null, '', p); } catch (e) { location.href = p; return; }
       route(false);
